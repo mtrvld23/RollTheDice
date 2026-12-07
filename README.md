@@ -2,6 +2,15 @@
 
 A minimalist 3D dice roller for Android. Tap the die and watch it tumble, bounce and settle on a face, just like a real one.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/dark.png" width="270" alt="Roll The Dice in the dark Graphite theme"><br>Dark (Graphite)</td>
+    <td align="center"><img src="docs/screenshots/light.png" width="270" alt="Roll The Dice in the light Snow theme"><br>Light (Snow)</td>
+  </tr>
+</table>
+
 ## Features
 
 - **Six dice:** D4, D6, D8, D10, D12 and D20, with realistic physics
@@ -14,7 +23,7 @@ A minimalist 3D dice roller for Android. Tap the die and watch it tumble, bounce
 
 ## Install
 
-1. Download `RollTheDice-v1.0.0.apk` from [Releases](../../releases/latest) on your phone.
+1. Download the latest `RollTheDice-*.apk` from [Releases](../../releases/latest) on your phone.
 2. Open the file and allow installing apps from this source if Android asks.
 
 Requires Android 8.0 or newer.
