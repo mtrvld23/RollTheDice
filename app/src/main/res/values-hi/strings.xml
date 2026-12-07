@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="caption_rank">रैंक</string>
+    <string name="rank_highest">सर्वोच्च रैंक</string>
+    <string name="rank_next">“%1$s” तक: %2$s</string>
+
+    <string name="achievements">उपलब्धियाँ</string>
+    <string name="achievements_unlocked">%2$s में से %1$s खुलीं</string>
+    <plurals name="progress_times">
+        <item quantity="one">%1$s / %2$s बार</item>
+        <item quantity="other">%1$s / %2$s बार</item>
+    </plurals>
+    <plurals name="all_levels_done">
+        <item quantity="one">सभी स्तर खुल गए · %1$s बार</item>
+        <item quantity="other">सभी स्तर खुल गए · %1$s बार</item>
+    </plurals>
+
+    <string name="caption_theme">थीम</string>
+    <string name="caption_faces">फलक</string>
+    <string name="faces_pips">बिंदु</string>
+    <string name="faces_digits">अंक</string>
+    <string name="caption_sound">ध्वनि</string>
+    <string name="caption_vibration">कंपन</string>
+    <string name="on">चालू</string>
+    <string name="off">बंद</string>
+    <string name="reset_stats">आँकड़े रीसेट करें</string>
+    <string name="reset_confirm">सब कुछ रीसेट करने के लिए फिर से टैप करें</string>
+
+    <string name="caption_die">पासा</string>
+    <string name="caption_language">भाषा</string>
+    <string name="cd_die">पासा चुनें, अभी: %1$s</string>
+    <string name="cd_settings">सेटिंग्स</string>
+    <string name="cd_language">भाषा: %1$s</string>
+
+    <string name="hint_tap">फेंकने के लिए पासे पर टैप करें</string>
+    <string name="stat_rolls">थ्रो %1$s</string>
+    <string name="stat_average">औसत</string>
+
+    <string name="notice_new_rank">नई रैंक</string>
+    <plurals name="notice_rank_rolls">
+        <item quantity="one">%1$s · %2$s थ्रो</item>
+        <item quantity="other">%1$s · %2$s थ्रो</item>
+    </plurals>
+    <string name="notice_achievement">उपलब्धि: %1$s</string>
+    <plurals name="notice_tier">
+        <item quantity="one">स्तर %1$s · %2$s बार</item>
+        <item quantity="other">स्तर %1$s · %2$s बार</item>
+    </plurals>
+
+    <string name="theme_graphite">ग्रेफ़ाइट</string>
+    <string name="theme_midnight">आधी रात</string>
+    <string name="theme_felt">फ़ेल्ट</string>
+    <string name="theme_slate">स्लेट</string>
+    <string name="theme_lavender">लैवेंडर</string>
+    <string name="theme_sand">रेत</string>
+    <string name="theme_snow">बर्फ़</string>
+    <string name="theme_mint">पुदीना</string>
+    <string name="theme_coral">मूँगा</string>
+
+    <string name="rank_novice">नौसिखिया</string>
+    <string name="rank_amateur">शौक़ीन</string>
+    <string name="rank_player">खिलाड़ी</string>
+    <string name="rank_connoisseur">फलकों का जानकार</string>
+    <string name="rank_master">थ्रो का उस्ताद</string>
+    <string name="rank_veteran">अनुभवी</string>
+    <string name="rank_expert">क़िस्मत का माहिर</string>
+    <string name="rank_grandmaster">ग्रैंडमास्टर</string>
+    <string name="rank_legend">मेज़ की किंवदंती</string>
+    <string name="rank_lord">संयोग का स्वामी</string>
+    <string name="rank_god">रैंडम का राजा</string>
+
+    <string name="ach_max_title">अधिकतम</string>
+    <string name="ach_max_desc">सबसे बड़ा अंक फेंकें: D6 पर 6, D20 पर 20</string>
+    <string name="ach_min_title">साँप की आँखें</string>
+    <string name="ach_min_desc">किसी भी पासे पर 1 फेंकें</string>
+    <string name="ach_double_title">डबल</string>
+    <string name="ach_double_desc">एक ही अंक लगातार दो बार</string>
+    <string name="ach_triple_title">हैट्रिक</string>
+    <string name="ach_triple_desc">एक ही अंक लगातार तीन बार</string>
+    <string name="ach_quad_title">चौका</string>
+    <string name="ach_quad_desc">एक ही अंक लगातार चार बार</string>
+    <string name="ach_ladder_title">सीढ़ी</string>
+    <string name="ach_ladder_desc">लगातार तीन बढ़ते अंक, जैसे 2‑3‑4</string>
+    <string name="ach_opposites_title">विपरीत</string>
+    <string name="ach_opposites_desc">लगातार दो थ्रो का योग N+1: D6 पर 7, D20 पर 21</string>
+    <string name="ach_full_set_title">पूरा सेट</string>
+    <string name="ach_full_set_desc">लगातार केवल अलग-अलग अंक: D4 या D6 के सभी फलक, D8–D20 पर 6 अलग</string>
+    <string name="ach_respin_title">मन बदल गया</string>
+    <string name="ach_respin_desc">पासा घूमते रहते ही उसे फिर से फेंकें</string>
+</resources>

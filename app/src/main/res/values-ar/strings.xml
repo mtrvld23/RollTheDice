@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="caption_rank">الرتبة</string>
+    <string name="rank_highest">أعلى رتبة</string>
+    <string name="rank_next">حتى «%1$s»: %2$s</string>
+
+    <string name="achievements">الإنجازات</string>
+    <string name="achievements_unlocked">تم فتح %1$s من %2$s</string>
+    <plurals name="progress_times">
+        <item quantity="zero">%1$s/%2$s مرة</item>
+        <item quantity="one">%1$s/%2$s مرة</item>
+        <item quantity="two">%1$s/%2$s مرة</item>
+        <item quantity="few">%1$s/%2$s مرات</item>
+        <item quantity="many">%1$s/%2$s مرة</item>
+        <item quantity="other">%1$s/%2$s مرة</item>
+    </plurals>
+    <plurals name="all_levels_done">
+        <item quantity="zero">تم فتح كل المستويات · %1$s مرة</item>
+        <item quantity="one">تم فتح كل المستويات · %1$s مرة</item>
+        <item quantity="two">تم فتح كل المستويات · %1$s مرة</item>
+        <item quantity="few">تم فتح كل المستويات · %1$s مرات</item>
+        <item quantity="many">تم فتح كل المستويات · %1$s مرة</item>
+        <item quantity="other">تم فتح كل المستويات · %1$s مرة</item>
+    </plurals>
+
+    <string name="caption_theme">المظهر</string>
+    <string name="caption_faces">الأوجه</string>
+    <string name="faces_pips">نقاط</string>
+    <string name="faces_digits">أرقام</string>
+    <string name="caption_sound">الصوت</string>
+    <string name="caption_vibration">الاهتزاز</string>
+    <string name="on">تشغيل</string>
+    <string name="off">إيقاف</string>
+    <string name="reset_stats">إعادة ضبط الإحصائيات</string>
+    <string name="reset_confirm">اضغط مرة أخرى لإعادة ضبط كل شيء</string>
+
+    <string name="caption_die">النرد</string>
+    <string name="caption_language">اللغة</string>
+    <string name="cd_die">اختيار النرد، الحالي: %1$s</string>
+    <string name="cd_settings">الإعدادات</string>
+    <string name="cd_language">اللغة: %1$s</string>
+
+    <string name="hint_tap">المس النرد لرميه</string>
+    <string name="stat_rolls">الرميات %1$s</string>
+    <string name="stat_average">المتوسط</string>
+
+    <string name="notice_new_rank">رتبة جديدة</string>
+    <plurals name="notice_rank_rolls">
+        <item quantity="zero">%1$s · %2$s رمية</item>
+        <item quantity="one">%1$s · %2$s رمية</item>
+        <item quantity="two">%1$s · %2$s رمية</item>
+        <item quantity="few">%1$s · %2$s رميات</item>
+        <item quantity="many">%1$s · %2$s رمية</item>
+        <item quantity="other">%1$s · %2$s رمية</item>
+    </plurals>
+    <string name="notice_achievement">إنجاز: %1$s</string>
+    <plurals name="notice_tier">
+        <item quantity="zero">المستوى %1$s · %2$s مرة</item>
+        <item quantity="one">المستوى %1$s · %2$s مرة</item>
+        <item quantity="two">المستوى %1$s · %2$s مرة</item>
+        <item quantity="few">المستوى %1$s · %2$s مرات</item>
+        <item quantity="many">المستوى %1$s · %2$s مرة</item>
+        <item quantity="other">المستوى %1$s · %2$s مرة</item>
+    </plurals>
+
+    <string name="theme_graphite">غرافيت</string>
+    <string name="theme_midnight">منتصف الليل</string>
+    <string name="theme_felt">جوخ</string>
+    <string name="theme_slate">أردواز</string>
+    <string name="theme_lavender">لافندر</string>
+    <string name="theme_sand">رمل</string>
+    <string name="theme_snow">ثلج</string>
+    <string name="theme_mint">نعناع</string>
+    <string name="theme_coral">مرجان</string>
+
+    <string name="rank_novice">مبتدئ</string>
+    <string name="rank_amateur">هاوٍ</string>
+    <string name="rank_player">لاعب</string>
+    <string name="rank_connoisseur">خبير الأوجه</string>
+    <string name="rank_master">سيد الرمي</string>
+    <string name="rank_veteran">محنّك</string>
+    <string name="rank_expert">خبير الحظ</string>
+    <string name="rank_grandmaster">أستاذ كبير</string>
+    <string name="rank_legend">أسطورة الطاولة</string>
+    <string name="rank_lord">سيد الصدفة</string>
+    <string name="rank_god">ملك العشوائية</string>
+
+    <string name="ach_max_title">الحد الأقصى</string>
+    <string name="ach_max_desc">ارمِ أكبر رقم: 6 على D6 و20 على D20</string>
+    <string name="ach_min_title">عينا الأفعى</string>
+    <string name="ach_min_desc">ارمِ 1 على أي نرد</string>
+    <string name="ach_double_title">ثنائي</string>
+    <string name="ach_double_desc">الرقم نفسه مرتين متتاليتين</string>
+    <string name="ach_triple_title">ثلاثية</string>
+    <string name="ach_triple_desc">الرقم نفسه ثلاث مرات متتالية</string>
+    <string name="ach_quad_title">رباعية</string>
+    <string name="ach_quad_desc">الرقم نفسه أربع مرات متتالية</string>
+    <string name="ach_ladder_title">سلّم</string>
+    <string name="ach_ladder_desc">ثلاثة أرقام تصاعدية متتالية، مثل 2‑3‑4</string>
+    <string name="ach_opposites_title">الأضداد</string>
+    <string name="ach_opposites_desc">رميتان متتاليتان مجموعهما N+1: 7 على D6 و21 على D20</string>
+    <string name="ach_full_set_title">مجموعة كاملة</string>
+    <string name="ach_full_set_desc">أرقام مختلفة فقط على التوالي: كل أوجه D4 أو D6، و6 مختلفة على D8–D20</string>
+    <string name="ach_respin_title">غيّرت رأيي</string>
+    <string name="ach_respin_desc">أعد رمي النرد وهو لا يزال يدور</string>
+</resources>

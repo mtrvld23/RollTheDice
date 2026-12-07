@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="caption_rank">ЗВАНИЕ</string>
+    <string name="rank_highest">Высшее звание</string>
+    <string name="rank_next">До «%1$s»: %2$s</string>
+
+    <string name="achievements">Достижения</string>
+    <string name="achievements_unlocked">Открыто %1$s из %2$s</string>
+    <plurals name="progress_times">
+        <item quantity="one">%1$s / %2$s раз</item>
+        <item quantity="few">%1$s / %2$s раза</item>
+        <item quantity="many">%1$s / %2$s раз</item>
+        <item quantity="other">%1$s / %2$s раза</item>
+    </plurals>
+    <plurals name="all_levels_done">
+        <item quantity="one">Все уровни открыты · %1$s раз</item>
+        <item quantity="few">Все уровни открыты · %1$s раза</item>
+        <item quantity="many">Все уровни открыты · %1$s раз</item>
+        <item quantity="other">Все уровни открыты · %1$s раза</item>
+    </plurals>
+
+    <string name="caption_theme">ТЕМА</string>
+    <string name="caption_faces">ГРАНИ</string>
+    <string name="faces_pips">Точки</string>
+    <string name="faces_digits">Цифры</string>
+    <string name="caption_sound">ЗВУК</string>
+    <string name="caption_vibration">ВИБРАЦИЯ</string>
+    <string name="on">Вкл</string>
+    <string name="off">Выкл</string>
+    <string name="reset_stats">Сбросить статистику</string>
+    <string name="reset_confirm">Нажмите ещё раз, чтобы сбросить всё</string>
+
+    <string name="caption_die">КУБИК</string>
+    <string name="caption_language">ЯЗЫК</string>
+    <string name="cd_die">Выбор кубика, сейчас %1$s</string>
+    <string name="cd_settings">Настройки</string>
+    <string name="cd_language">Язык: %1$s</string>
+
+    <string name="hint_tap">Коснитесь кубика, чтобы бросить</string>
+    <string name="stat_rolls">БРОСКОВ %1$s</string>
+    <string name="stat_average">СРЕДНЕЕ</string>
+
+    <string name="notice_new_rank">Новое звание</string>
+    <plurals name="notice_rank_rolls">
+        <item quantity="one">%1$s · %2$s бросок</item>
+        <item quantity="few">%1$s · %2$s броска</item>
+        <item quantity="many">%1$s · %2$s бросков</item>
+        <item quantity="other">%1$s · %2$s броска</item>
+    </plurals>
+    <string name="notice_achievement">Достижение: %1$s</string>
+    <plurals name="notice_tier">
+        <item quantity="one">Уровень %1$s · %2$s раз</item>
+        <item quantity="few">Уровень %1$s · %2$s раза</item>
+        <item quantity="many">Уровень %1$s · %2$s раз</item>
+        <item quantity="other">Уровень %1$s · %2$s раза</item>
+    </plurals>
+
+    <string name="theme_graphite">Графит</string>
+    <string name="theme_midnight">Полночь</string>
+    <string name="theme_felt">Сукно</string>
+    <string name="theme_slate">Сланец</string>
+    <string name="theme_lavender">Лаванда</string>
+    <string name="theme_sand">Песок</string>
+    <string name="theme_snow">Снег</string>
+    <string name="theme_mint">Мята</string>
+    <string name="theme_coral">Коралл</string>
+
+    <string name="rank_novice">Новичок</string>
+    <string name="rank_amateur">Любитель</string>
+    <string name="rank_player">Игрок</string>
+    <string name="rank_connoisseur">Знаток граней</string>
+    <string name="rank_master">Мастер броска</string>
+    <string name="rank_veteran">Ветеран</string>
+    <string name="rank_expert">Эксперт удачи</string>
+    <string name="rank_grandmaster">Гроссмейстер</string>
+    <string name="rank_legend">Легенда стола</string>
+    <string name="rank_lord">Повелитель случая</string>
+    <string name="rank_god">Бог рандома</string>
+
+    <string name="ach_max_title">Максимум</string>
+    <string name="ach_max_desc">Выбросить наибольшее число кубика: 6 на D6, 20 на D20</string>
+    <string name="ach_min_title">Змеиный глаз</string>
+    <string name="ach_min_desc">Выбросить единицу на любом кубике</string>
+    <string name="ach_double_title">Дубль</string>
+    <string name="ach_double_desc">Одно и то же число два раза подряд</string>
+    <string name="ach_triple_title">Хет-трик</string>
+    <string name="ach_triple_desc">Одно и то же число три раза подряд</string>
+    <string name="ach_quad_title">Каре</string>
+    <string name="ach_quad_desc">Одно и то же число четыре раза подряд</string>
+    <string name="ach_ladder_title">Лесенка</string>
+    <string name="ach_ladder_desc">Три числа подряд по возрастанию, например 2‑3‑4</string>
+    <string name="ach_opposites_title">Противоположности</string>
+    <string name="ach_opposites_desc">Два броска подряд дают в сумме N+1: 7 на D6, 21 на D20</string>
+    <string name="ach_full_set_title">Полный набор</string>
+    <string name="ach_full_set_desc">Подряд только разные числа: все грани D4 или D6, 6 разных на D8–D20</string>
+    <string name="ach_respin_title">Передумал</string>
+    <string name="ach_respin_desc">Перекрутить кубик, пока он ещё вращается</string>
+</resources>

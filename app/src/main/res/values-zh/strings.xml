@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 简体中文 -->
+<resources>
+    <string name="caption_rank">段位</string>
+    <string name="rank_highest">最高段位</string>
+    <string name="rank_next">距“%1$s”还差：%2$s</string>
+
+    <string name="achievements">成就</string>
+    <string name="achievements_unlocked">已解锁 %1$s / %2$s</string>
+    <plurals name="progress_times">
+        <item quantity="other">%1$s / %2$s 次</item>
+    </plurals>
+    <plurals name="all_levels_done">
+        <item quantity="other">全部等级已解锁 · %1$s 次</item>
+    </plurals>
+
+    <string name="caption_theme">主题</string>
+    <string name="caption_faces">骰面</string>
+    <string name="faces_pips">点数</string>
+    <string name="faces_digits">数字</string>
+    <string name="caption_sound">声音</string>
+    <string name="caption_vibration">振动</string>
+    <string name="on">开</string>
+    <string name="off">关</string>
+    <string name="reset_stats">重置统计</string>
+    <string name="reset_confirm">再次点击以重置全部</string>
+
+    <string name="caption_die">骰子</string>
+    <string name="caption_language">语言</string>
+    <string name="cd_die">选择骰子，当前：%1$s</string>
+    <string name="cd_settings">设置</string>
+    <string name="cd_language">语言：%1$s</string>
+
+    <string name="hint_tap">点击骰子进行投掷</string>
+    <string name="stat_rolls">投掷次数 %1$s</string>
+    <string name="stat_average">平均值</string>
+
+    <string name="notice_new_rank">新段位</string>
+    <plurals name="notice_rank_rolls">
+        <item quantity="other">%1$s · %2$s 次投掷</item>
+    </plurals>
+    <string name="notice_achievement">成就：%1$s</string>
+    <plurals name="notice_tier">
+        <item quantity="other">等级 %1$s · %2$s 次</item>
+    </plurals>
+
+    <string name="theme_graphite">石墨</string>
+    <string name="theme_midnight">午夜</string>
+    <string name="theme_felt">绒布</string>
+    <string name="theme_slate">板岩</string>
+    <string name="theme_lavender">薰衣草</string>
+    <string name="theme_sand">沙色</string>
+    <string name="theme_snow">雪白</string>
+    <string name="theme_mint">薄荷</string>
+    <string name="theme_coral">珊瑚</string>
+
+    <string name="rank_novice">新手</string>
+    <string name="rank_amateur">爱好者</string>
+    <string name="rank_player">玩家</string>
+    <string name="rank_connoisseur">骰面行家</string>
+    <string name="rank_master">投掷大师</string>
+    <string name="rank_veteran">老手</string>
+    <string name="rank_expert">幸运专家</string>
+    <string name="rank_grandmaster">特级大师</string>
+    <string name="rank_legend">牌桌传奇</string>
+    <string name="rank_lord">机运之主</string>
+    <string name="rank_god">随机之神</string>
+
+    <string name="ach_max_title">最大值</string>
+    <string name="ach_max_desc">掷出骰子的最大点数：D6 为 6，D20 为 20</string>
+    <string name="ach_min_title">蛇眼</string>
+    <string name="ach_min_desc">在任意骰子上掷出 1</string>
+    <string name="ach_double_title">对子</string>
+    <string name="ach_double_desc">同一数字连续出现两次</string>
+    <string name="ach_triple_title">帽子戏法</string>
+    <string name="ach_triple_desc">同一数字连续出现三次</string>
+    <string name="ach_quad_title">四连</string>
+    <string name="ach_quad_desc">同一数字连续出现四次</string>
+    <string name="ach_ladder_title">阶梯</string>
+    <string name="ach_ladder_desc">连续三个递增的数字，例如 2‑3‑4</string>
+    <string name="ach_opposites_title">对立面</string>
+    <string name="ach_opposites_desc">连续两次投掷之和为 N+1：D6 为 7，D20 为 21</string>
+    <string name="ach_full_set_title">全套</string>
+    <string name="ach_full_set_desc">连续只出现不同的数字：D4 或 D6 的全部点数，D8–D20 为 6 个不同数字</string>
+    <string name="ach_respin_title">改主意了</string>
+    <string name="ach_respin_desc">在骰子仍在旋转时重新投掷</string>
+</resources>

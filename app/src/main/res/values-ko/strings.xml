@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="caption_rank">등급</string>
+    <string name="rank_highest">최고 등급</string>
+    <string name="rank_next">“%1$s”까지: %2$s</string>
+
+    <string name="achievements">업적</string>
+    <string name="achievements_unlocked">%2$s개 중 %1$s개 달성</string>
+    <plurals name="progress_times">
+        <item quantity="other">%1$s / %2$s회</item>
+    </plurals>
+    <plurals name="all_levels_done">
+        <item quantity="other">모든 단계 달성 · %1$s회</item>
+    </plurals>
+
+    <string name="caption_theme">테마</string>
+    <string name="caption_faces">면</string>
+    <string name="faces_pips">점</string>
+    <string name="faces_digits">숫자</string>
+    <string name="caption_sound">소리</string>
+    <string name="caption_vibration">진동</string>
+    <string name="on">켜기</string>
+    <string name="off">끄기</string>
+    <string name="reset_stats">통계 초기화</string>
+    <string name="reset_confirm">한 번 더 누르면 모두 초기화됩니다</string>
+
+    <string name="caption_die">주사위</string>
+    <string name="caption_language">언어</string>
+    <string name="cd_die">주사위 선택, 현재: %1$s</string>
+    <string name="cd_settings">설정</string>
+    <string name="cd_language">언어: %1$s</string>
+
+    <string name="hint_tap">주사위를 탭해서 굴리세요</string>
+    <string name="stat_rolls">굴림 %1$s</string>
+    <string name="stat_average">평균</string>
+
+    <string name="notice_new_rank">새 등급</string>
+    <plurals name="notice_rank_rolls">
+        <item quantity="other">%1$s · %2$s회 굴림</item>
+    </plurals>
+    <string name="notice_achievement">업적: %1$s</string>
+    <plurals name="notice_tier">
+        <item quantity="other">%1$s단계 · %2$s회</item>
+    </plurals>
+
+    <string name="theme_graphite">그래파이트</string>
+    <string name="theme_midnight">한밤</string>
+    <string name="theme_felt">펠트</string>
+    <string name="theme_slate">슬레이트</string>
+    <string name="theme_lavender">라벤더</string>
+    <string name="theme_sand">모래</string>
+    <string name="theme_snow">눈</string>
+    <string name="theme_mint">민트</string>
+    <string name="theme_coral">코랄</string>
+
+    <string name="rank_novice">초보자</string>
+    <string name="rank_amateur">애호가</string>
+    <string name="rank_player">플레이어</string>
+    <string name="rank_connoisseur">면 감정가</string>
+    <string name="rank_master">굴림의 달인</string>
+    <string name="rank_veteran">베테랑</string>
+    <string name="rank_expert">행운 전문가</string>
+    <string name="rank_grandmaster">그랜드마스터</string>
+    <string name="rank_legend">테이블의 전설</string>
+    <string name="rank_lord">우연의 지배자</string>
+    <string name="rank_god">랜덤의 신</string>
+
+    <string name="ach_max_title">최댓값</string>
+    <string name="ach_max_desc">가장 큰 숫자 굴리기: D6은 6, D20은 20</string>
+    <string name="ach_min_title">스네이크 아이</string>
+    <string name="ach_min_desc">아무 주사위로 1 굴리기</string>
+    <string name="ach_double_title">더블</string>
+    <string name="ach_double_desc">같은 숫자 두 번 연속</string>
+    <string name="ach_triple_title">해트트릭</string>
+    <string name="ach_triple_desc">같은 숫자 세 번 연속</string>
+    <string name="ach_quad_title">포카드</string>
+    <string name="ach_quad_desc">같은 숫자 네 번 연속</string>
+    <string name="ach_ladder_title">사다리</string>
+    <string name="ach_ladder_desc">연속으로 커지는 숫자 세 개, 예: 2‑3‑4</string>
+    <string name="ach_opposites_title">반대편</string>
+    <string name="ach_opposites_desc">연속 두 번의 합이 N+1: D6은 7, D20은 21</string>
+    <string name="ach_full_set_title">풀 세트</string>
+    <string name="ach_full_set_desc">연속으로 서로 다른 숫자만: D4·D6은 모든 면, D8–D20은 6개</string>
+    <string name="ach_respin_title">마음이 바뀜</string>
+    <string name="ach_respin_desc">주사위가 아직 돌고 있을 때 다시 굴리기</string>
+</resources>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="caption_rank">RANG</string>
+    <string name="rank_highest">Höchster Rang</string>
+    <string name="rank_next">Bis „%1$s“: %2$s</string>
+
+    <string name="achievements">Erfolge</string>
+    <string name="achievements_unlocked">%1$s von %2$s freigeschaltet</string>
+    <plurals name="progress_times">
+        <item quantity="one">%1$s / %2$s Mal</item>
+        <item quantity="other">%1$s / %2$s Mal</item>
+    </plurals>
+    <plurals name="all_levels_done">
+        <item quantity="one">Alle Stufen freigeschaltet · %1$s Mal</item>
+        <item quantity="other">Alle Stufen freigeschaltet · %1$s Mal</item>
+    </plurals>
+
+    <string name="caption_theme">THEMA</string>
+    <string name="caption_faces">SEITEN</string>
+    <string name="faces_pips">Augen</string>
+    <string name="faces_digits">Zahlen</string>
+    <string name="caption_sound">TON</string>
+    <string name="caption_vibration">VIBRATION</string>
+    <string name="on">An</string>
+    <string name="off">Aus</string>
+    <string name="reset_stats">Statistik zurücksetzen</string>
+    <string name="reset_confirm">Erneut tippen, um alles zurückzusetzen</string>
+
+    <string name="caption_die">WÜRFEL</string>
+    <string name="caption_language">SPRACHE</string>
+    <string name="cd_die">Würfel wählen, aktuell: %1$s</string>
+    <string name="cd_settings">Einstellungen</string>
+    <string name="cd_language">Sprache: %1$s</string>
+
+    <string name="hint_tap">Tippe auf den Würfel, um zu würfeln</string>
+    <string name="stat_rolls">WÜRFE %1$s</string>
+    <string name="stat_average">SCHNITT</string>
+
+    <string name="notice_new_rank">Neuer Rang</string>
+    <plurals name="notice_rank_rolls">
+        <item quantity="one">%1$s · %2$s Wurf</item>
+        <item quantity="other">%1$s · %2$s Würfe</item>
+    </plurals>
+    <string name="notice_achievement">Erfolg: %1$s</string>
+    <plurals name="notice_tier">
+        <item quantity="one">Stufe %1$s · %2$s Mal</item>
+        <item quantity="other">Stufe %1$s · %2$s Mal</item>
+    </plurals>
+
+    <string name="theme_graphite">Graphit</string>
+    <string name="theme_midnight">Mitternacht</string>
+    <string name="theme_felt">Filz</string>
+    <string name="theme_slate">Schiefer</string>
+    <string name="theme_lavender">Lavendel</string>
+    <string name="theme_sand">Sand</string>
+    <string name="theme_snow">Schnee</string>
+    <string name="theme_mint">Minze</string>
+    <string name="theme_coral">Koralle</string>
+
+    <string name="rank_novice">Neuling</string>
+    <string name="rank_amateur">Liebhaber</string>
+    <string name="rank_player">Spieler</string>
+    <string name="rank_connoisseur">Seitenkenner</string>
+    <string name="rank_master">Wurfmeister</string>
+    <string name="rank_veteran">Veteran</string>
+    <string name="rank_expert">Glücksexperte</string>
+    <string name="rank_grandmaster">Großmeister</string>
+    <string name="rank_legend">Tischlegende</string>
+    <string name="rank_lord">Herr des Zufalls</string>
+    <string name="rank_god">Gott des Zufalls</string>
+
+    <string name="ach_max_title">Maximum</string>
+    <string name="ach_max_desc">Die höchste Zahl würfeln: 6 auf D6, 20 auf D20</string>
+    <string name="ach_min_title">Schlangenauge</string>
+    <string name="ach_min_desc">Eine 1 auf einem beliebigen Würfel</string>
+    <string name="ach_double_title">Pasch</string>
+    <string name="ach_double_desc">Zweimal hintereinander dieselbe Zahl</string>
+    <string name="ach_triple_title">Hattrick</string>
+    <string name="ach_triple_desc">Dreimal hintereinander dieselbe Zahl</string>
+    <string name="ach_quad_title">Vierling</string>
+    <string name="ach_quad_desc">Viermal hintereinander dieselbe Zahl</string>
+    <string name="ach_ladder_title">Treppe</string>
+    <string name="ach_ladder_desc">Drei aufsteigende Zahlen in Folge, z. B. 2‑3‑4</string>
+    <string name="ach_opposites_title">Gegensätze</string>
+    <string name="ach_opposites_desc">Zwei Würfe in Folge ergeben N+1: 7 auf D6, 21 auf D20</string>
+    <string name="ach_full_set_title">Komplettset</string>
+    <string name="ach_full_set_desc">Nur verschiedene Zahlen in Folge: alle Seiten bei D4 oder D6, 6 verschiedene bei D8–D20</string>
+    <string name="ach_respin_title">Umentschieden</string>
+    <string name="ach_respin_desc">Den Würfel neu werfen, während er sich noch dreht</string>
+</resources>

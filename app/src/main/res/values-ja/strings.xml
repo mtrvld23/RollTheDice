@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="caption_rank">ランク</string>
+    <string name="rank_highest">最高ランク</string>
+    <string name="rank_next">「%1$s」まであと %2$s</string>
+
+    <string name="achievements">実績</string>
+    <string name="achievements_unlocked">%2$s 件中 %1$s 件達成</string>
+    <plurals name="progress_times">
+        <item quantity="other">%1$s / %2$s 回</item>
+    </plurals>
+    <plurals name="all_levels_done">
+        <item quantity="other">全レベル達成 · %1$s 回</item>
+    </plurals>
+
+    <string name="caption_theme">テーマ</string>
+    <string name="caption_faces">面の表示</string>
+    <string name="faces_pips">ドット</string>
+    <string name="faces_digits">数字</string>
+    <string name="caption_sound">サウンド</string>
+    <string name="caption_vibration">バイブレーション</string>
+    <string name="on">オン</string>
+    <string name="off">オフ</string>
+    <string name="reset_stats">統計をリセット</string>
+    <string name="reset_confirm">もう一度タップするとすべてリセットします</string>
+
+    <string name="caption_die">ダイス</string>
+    <string name="caption_language">言語</string>
+    <string name="cd_die">ダイスを選択（現在：%1$s）</string>
+    <string name="cd_settings">設定</string>
+    <string name="cd_language">言語：%1$s</string>
+
+    <string name="hint_tap">ダイスをタップして振る</string>
+    <string name="stat_rolls">振った回数 %1$s</string>
+    <string name="stat_average">平均</string>
+
+    <string name="notice_new_rank">新しいランク</string>
+    <plurals name="notice_rank_rolls">
+        <item quantity="other">%1$s · %2$s 回</item>
+    </plurals>
+    <string name="notice_achievement">実績：%1$s</string>
+    <plurals name="notice_tier">
+        <item quantity="other">レベル %1$s · %2$s 回</item>
+    </plurals>
+
+    <string name="theme_graphite">グラファイト</string>
+    <string name="theme_midnight">ミッドナイト</string>
+    <string name="theme_felt">フェルト</string>
+    <string name="theme_slate">スレート</string>
+    <string name="theme_lavender">ラベンダー</string>
+    <string name="theme_sand">サンド</string>
+    <string name="theme_snow">スノー</string>
+    <string name="theme_mint">ミント</string>
+    <string name="theme_coral">コーラル</string>
+
+    <string name="rank_novice">初心者</string>
+    <string name="rank_amateur">愛好家</string>
+    <string name="rank_player">プレイヤー</string>
+    <string name="rank_connoisseur">出目通</string>
+    <string name="rank_master">ロールの達人</string>
+    <string name="rank_veteran">ベテラン</string>
+    <string name="rank_expert">幸運の達人</string>
+    <string name="rank_grandmaster">グランドマスター</string>
+    <string name="rank_legend">卓上の伝説</string>
+    <string name="rank_lord">偶然の支配者</string>
+    <string name="rank_god">ランダムの神</string>
+
+    <string name="ach_max_title">最大値</string>
+    <string name="ach_max_desc">最大の目を出す：D6 なら 6、D20 なら 20</string>
+    <string name="ach_min_title">スネークアイ</string>
+    <string name="ach_min_desc">どのダイスでも 1 を出す</string>
+    <string name="ach_double_title">ダブル</string>
+    <string name="ach_double_desc">同じ数字が 2 回連続</string>
+    <string name="ach_triple_title">ハットトリック</string>
+    <string name="ach_triple_desc">同じ数字が 3 回連続</string>
+    <string name="ach_quad_title">フォーカード</string>
+    <string name="ach_quad_desc">同じ数字が 4 回連続</string>
+    <string name="ach_ladder_title">階段</string>
+    <string name="ach_ladder_desc">3 回連続で数字が上がる（例：2‑3‑4）</string>
+    <string name="ach_opposites_title">表と裏</string>
+    <string name="ach_opposites_desc">連続 2 回の合計が N+1：D6 なら 7、D20 なら 21</string>
+    <string name="ach_full_set_title">フルセット</string>
+    <string name="ach_full_set_desc">連続してすべて違う数字：D4・D6 は全部の面、D8–D20 は 6 種類</string>
+    <string name="ach_respin_title">気が変わった</string>
+    <string name="ach_respin_desc">回転中のダイスを振り直す</string>
+</resources>

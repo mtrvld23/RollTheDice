@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="caption_rank">RANG</string>
+    <string name="rank_highest">Rang suprême</string>
+    <string name="rank_next">Jusqu’à « %1$s » : %2$s</string>
+
+    <string name="achievements">Succès</string>
+    <string name="achievements_unlocked">%1$s sur %2$s débloqués</string>
+    <plurals name="progress_times">
+        <item quantity="one">%1$s / %2$s fois</item>
+        <item quantity="many">%1$s / %2$s fois</item>
+        <item quantity="other">%1$s / %2$s fois</item>
+    </plurals>
+    <plurals name="all_levels_done">
+        <item quantity="one">Tous les niveaux débloqués · %1$s fois</item>
+        <item quantity="many">Tous les niveaux débloqués · %1$s fois</item>
+        <item quantity="other">Tous les niveaux débloqués · %1$s fois</item>
+    </plurals>
+
+    <string name="caption_theme">THÈME</string>
+    <string name="caption_faces">FACES</string>
+    <string name="faces_pips">Points</string>
+    <string name="faces_digits">Chiffres</string>
+    <string name="caption_sound">SON</string>
+    <string name="caption_vibration">VIBRATION</string>
+    <string name="on">Activé</string>
+    <string name="off">Désactivé</string>
+    <string name="reset_stats">Réinitialiser les statistiques</string>
+    <string name="reset_confirm">Touchez encore pour tout réinitialiser</string>
+
+    <string name="caption_die">DÉ</string>
+    <string name="caption_language">LANGUE</string>
+    <string name="cd_die">Choisir le dé, actuel : %1$s</string>
+    <string name="cd_settings">Paramètres</string>
+    <string name="cd_language">Langue : %1$s</string>
+
+    <string name="hint_tap">Touchez le dé pour le lancer</string>
+    <string name="stat_rolls">LANCERS %1$s</string>
+    <string name="stat_average">MOYENNE</string>
+
+    <string name="notice_new_rank">Nouveau rang</string>
+    <plurals name="notice_rank_rolls">
+        <item quantity="one">%1$s · %2$s lancer</item>
+        <item quantity="many">%1$s · %2$s lancers</item>
+        <item quantity="other">%1$s · %2$s lancers</item>
+    </plurals>
+    <string name="notice_achievement">Succès : %1$s</string>
+    <plurals name="notice_tier">
+        <item quantity="one">Niveau %1$s · %2$s fois</item>
+        <item quantity="many">Niveau %1$s · %2$s fois</item>
+        <item quantity="other">Niveau %1$s · %2$s fois</item>
+    </plurals>
+
+    <string name="theme_graphite">Graphite</string>
+    <string name="theme_midnight">Minuit</string>
+    <string name="theme_felt">Feutre</string>
+    <string name="theme_slate">Ardoise</string>
+    <string name="theme_lavender">Lavande</string>
+    <string name="theme_sand">Sable</string>
+    <string name="theme_snow">Neige</string>
+    <string name="theme_mint">Menthe</string>
+    <string name="theme_coral">Corail</string>
+
+    <string name="rank_novice">Débutant</string>
+    <string name="rank_amateur">Amateur</string>
+    <string name="rank_player">Joueur</string>
+    <string name="rank_connoisseur">Connaisseur des faces</string>
+    <string name="rank_master">Maître du lancer</string>
+    <string name="rank_veteran">Vétéran</string>
+    <string name="rank_expert">Expert de la chance</string>
+    <string name="rank_grandmaster">Grand maître</string>
+    <string name="rank_legend">Légende de la table</string>
+    <string name="rank_lord">Seigneur du hasard</string>
+    <string name="rank_god">Dieu de l’aléatoire</string>
+
+    <string name="ach_max_title">Maximum</string>
+    <string name="ach_max_desc">Obtenir le plus grand nombre : 6 sur D6, 20 sur D20</string>
+    <string name="ach_min_title">Œil de serpent</string>
+    <string name="ach_min_desc">Obtenir un 1 sur n’importe quel dé</string>
+    <string name="ach_double_title">Doublé</string>
+    <string name="ach_double_desc">Le même nombre deux fois de suite</string>
+    <string name="ach_triple_title">Triplé</string>
+    <string name="ach_triple_desc">Le même nombre trois fois de suite</string>
+    <string name="ach_quad_title">Carré</string>
+    <string name="ach_quad_desc">Le même nombre quatre fois de suite</string>
+    <string name="ach_ladder_title">Échelle</string>
+    <string name="ach_ladder_desc">Trois nombres croissants de suite, par ex. 2‑3‑4</string>
+    <string name="ach_opposites_title">Opposés</string>
+    <string name="ach_opposites_desc">Deux lancers de suite totalisent N+1 : 7 sur D6, 21 sur D20</string>
+    <string name="ach_full_set_title">Série complète</string>
+    <string name="ach_full_set_desc">Uniquement des nombres différents de suite : toutes les faces du D4 ou du D6, 6 différents sur D8–D20</string>
+    <string name="ach_respin_title">Changement d’avis</string>
+    <string name="ach_respin_desc">Relancer le dé pendant qu’il tourne encore</string>
+</resources>

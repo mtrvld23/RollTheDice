@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="caption_rank">GRADO</string>
+    <string name="rank_highest">Grado massimo</string>
+    <string name="rank_next">Fino a «%1$s»: %2$s</string>
+
+    <string name="achievements">Obiettivi</string>
+    <string name="achievements_unlocked">Sbloccati %1$s su %2$s</string>
+    <plurals name="progress_times">
+        <item quantity="one">%1$s / %2$s volta</item>
+        <item quantity="many">%1$s / %2$s volte</item>
+        <item quantity="other">%1$s / %2$s volte</item>
+    </plurals>
+    <plurals name="all_levels_done">
+        <item quantity="one">Tutti i livelli sbloccati · %1$s volta</item>
+        <item quantity="many">Tutti i livelli sbloccati · %1$s volte</item>
+        <item quantity="other">Tutti i livelli sbloccati · %1$s volte</item>
+    </plurals>
+
+    <string name="caption_theme">TEMA</string>
+    <string name="caption_faces">FACCE</string>
+    <string name="faces_pips">Punti</string>
+    <string name="faces_digits">Numeri</string>
+    <string name="caption_sound">SUONO</string>
+    <string name="caption_vibration">VIBRAZIONE</string>
+    <string name="on">Attivo</string>
+    <string name="off">Disattivo</string>
+    <string name="reset_stats">Azzera statistiche</string>
+    <string name="reset_confirm">Tocca di nuovo per azzerare tutto</string>
+
+    <string name="caption_die">DADO</string>
+    <string name="caption_language">LINGUA</string>
+    <string name="cd_die">Scegli il dado, attuale: %1$s</string>
+    <string name="cd_settings">Impostazioni</string>
+    <string name="cd_language">Lingua: %1$s</string>
+
+    <string name="hint_tap">Tocca il dado per lanciarlo</string>
+    <string name="stat_rolls">LANCI %1$s</string>
+    <string name="stat_average">MEDIA</string>
+
+    <string name="notice_new_rank">Nuovo grado</string>
+    <plurals name="notice_rank_rolls">
+        <item quantity="one">%1$s · %2$s lancio</item>
+        <item quantity="many">%1$s · %2$s lanci</item>
+        <item quantity="other">%1$s · %2$s lanci</item>
+    </plurals>
+    <string name="notice_achievement">Obiettivo: %1$s</string>
+    <plurals name="notice_tier">
+        <item quantity="one">Livello %1$s · %2$s volta</item>
+        <item quantity="many">Livello %1$s · %2$s volte</item>
+        <item quantity="other">Livello %1$s · %2$s volte</item>
+    </plurals>
+
+    <string name="theme_graphite">Grafite</string>
+    <string name="theme_midnight">Mezzanotte</string>
+    <string name="theme_felt">Panno</string>
+    <string name="theme_slate">Ardesia</string>
+    <string name="theme_lavender">Lavanda</string>
+    <string name="theme_sand">Sabbia</string>
+    <string name="theme_snow">Neve</string>
+    <string name="theme_mint">Menta</string>
+    <string name="theme_coral">Corallo</string>
+
+    <string name="rank_novice">Principiante</string>
+    <string name="rank_amateur">Amatore</string>
+    <string name="rank_player">Giocatore</string>
+    <string name="rank_connoisseur">Esperto di facce</string>
+    <string name="rank_master">Maestro del lancio</string>
+    <string name="rank_veteran">Veterano</string>
+    <string name="rank_expert">Esperto di fortuna</string>
+    <string name="rank_grandmaster">Gran maestro</string>
+    <string name="rank_legend">Leggenda del tavolo</string>
+    <string name="rank_lord">Signore del caso</string>
+    <string name="rank_god">Dio del caso</string>
+
+    <string name="ach_max_title">Massimo</string>
+    <string name="ach_max_desc">Ottenere il numero più alto: 6 su D6, 20 su D20</string>
+    <string name="ach_min_title">Occhi di serpente</string>
+    <string name="ach_min_desc">Ottenere un 1 su qualsiasi dado</string>
+    <string name="ach_double_title">Doppio</string>
+    <string name="ach_double_desc">Lo stesso numero due volte di fila</string>
+    <string name="ach_triple_title">Tripletta</string>
+    <string name="ach_triple_desc">Lo stesso numero tre volte di fila</string>
+    <string name="ach_quad_title">Poker</string>
+    <string name="ach_quad_desc">Lo stesso numero quattro volte di fila</string>
+    <string name="ach_ladder_title">Scala</string>
+    <string name="ach_ladder_desc">Tre numeri crescenti di fila, ad es. 2‑3‑4</string>
+    <string name="ach_opposites_title">Opposti</string>
+    <string name="ach_opposites_desc">Due lanci di fila danno N+1: 7 su D6, 21 su D20</string>
+    <string name="ach_full_set_title">Serie completa</string>
+    <string name="ach_full_set_desc">Solo numeri diversi di fila: tutte le facce del D4 o D6, 6 diversi su D8–D20</string>
+    <string name="ach_respin_title">Ci ho ripensato</string>
+    <string name="ach_respin_desc">Rilanciare il dado mentre gira ancora</string>
+</resources>

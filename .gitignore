@@ -1,0 +1,24 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Release signing keys
+keystore.properties
+*.jks
+*.keystore
+
+# Built apps
+*.apk
+*.aab
+
+# Local settings
+local.properties
+.idea/

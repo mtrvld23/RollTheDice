@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="caption_rank">RANGO</string>
+    <string name="rank_highest">Rango máximo</string>
+    <string name="rank_next">Hasta «%1$s»: %2$s</string>
+
+    <string name="achievements">Logros</string>
+    <string name="achievements_unlocked">%1$s de %2$s desbloqueados</string>
+    <plurals name="progress_times">
+        <item quantity="one">%1$s / %2$s vez</item>
+        <item quantity="many">%1$s / %2$s veces</item>
+        <item quantity="other">%1$s / %2$s veces</item>
+    </plurals>
+    <plurals name="all_levels_done">
+        <item quantity="one">Todos los niveles desbloqueados · %1$s vez</item>
+        <item quantity="many">Todos los niveles desbloqueados · %1$s veces</item>
+        <item quantity="other">Todos los niveles desbloqueados · %1$s veces</item>
+    </plurals>
+
+    <string name="caption_theme">TEMA</string>
+    <string name="caption_faces">CARAS</string>
+    <string name="faces_pips">Puntos</string>
+    <string name="faces_digits">Números</string>
+    <string name="caption_sound">SONIDO</string>
+    <string name="caption_vibration">VIBRACIÓN</string>
+    <string name="on">Sí</string>
+    <string name="off">No</string>
+    <string name="reset_stats">Restablecer estadísticas</string>
+    <string name="reset_confirm">Toca otra vez para restablecer todo</string>
+
+    <string name="caption_die">DADO</string>
+    <string name="caption_language">IDIOMA</string>
+    <string name="cd_die">Elegir dado, actual: %1$s</string>
+    <string name="cd_settings">Ajustes</string>
+    <string name="cd_language">Idioma: %1$s</string>
+
+    <string name="hint_tap">Toca el dado para lanzarlo</string>
+    <string name="stat_rolls">TIRADAS %1$s</string>
+    <string name="stat_average">MEDIA</string>
+
+    <string name="notice_new_rank">Nuevo rango</string>
+    <plurals name="notice_rank_rolls">
+        <item quantity="one">%1$s · %2$s tirada</item>
+        <item quantity="many">%1$s · %2$s tiradas</item>
+        <item quantity="other">%1$s · %2$s tiradas</item>
+    </plurals>
+    <string name="notice_achievement">Logro: %1$s</string>
+    <plurals name="notice_tier">
+        <item quantity="one">Nivel %1$s · %2$s vez</item>
+        <item quantity="many">Nivel %1$s · %2$s veces</item>
+        <item quantity="other">Nivel %1$s · %2$s veces</item>
+    </plurals>
+
+    <string name="theme_graphite">Grafito</string>
+    <string name="theme_midnight">Medianoche</string>
+    <string name="theme_felt">Tapete</string>
+    <string name="theme_slate">Pizarra</string>
+    <string name="theme_lavender">Lavanda</string>
+    <string name="theme_sand">Arena</string>
+    <string name="theme_snow">Nieve</string>
+    <string name="theme_mint">Menta</string>
+    <string name="theme_coral">Coral</string>
+
+    <string name="rank_novice">Novato</string>
+    <string name="rank_amateur">Aficionado</string>
+    <string name="rank_player">Jugador</string>
+    <string name="rank_connoisseur">Conocedor de caras</string>
+    <string name="rank_master">Maestro del lanzamiento</string>
+    <string name="rank_veteran">Veterano</string>
+    <string name="rank_expert">Experto en suerte</string>
+    <string name="rank_grandmaster">Gran maestro</string>
+    <string name="rank_legend">Leyenda de la mesa</string>
+    <string name="rank_lord">Señor del azar</string>
+    <string name="rank_god">Dios del azar</string>
+
+    <string name="ach_max_title">Máximo</string>
+    <string name="ach_max_desc">Sacar el número más alto: 6 en D6, 20 en D20</string>
+    <string name="ach_min_title">Ojos de serpiente</string>
+    <string name="ach_min_desc">Sacar un 1 en cualquier dado</string>
+    <string name="ach_double_title">Doble</string>
+    <string name="ach_double_desc">El mismo número dos veces seguidas</string>
+    <string name="ach_triple_title">Triplete</string>
+    <string name="ach_triple_desc">El mismo número tres veces seguidas</string>
+    <string name="ach_quad_title">Póker</string>
+    <string name="ach_quad_desc">El mismo número cuatro veces seguidas</string>
+    <string name="ach_ladder_title">Escalera</string>
+    <string name="ach_ladder_desc">Tres números crecientes seguidos, p. ej. 2‑3‑4</string>
+    <string name="ach_opposites_title">Opuestos</string>
+    <string name="ach_opposites_desc">Dos tiradas seguidas suman N+1: 7 en D6, 21 en D20</string>
+    <string name="ach_full_set_title">Juego completo</string>
+    <string name="ach_full_set_desc">Solo números distintos seguidos: todas las caras del D4 o D6, 6 distintos en D8–D20</string>
+    <string name="ach_respin_title">Me lo pensé mejor</string>
+    <string name="ach_respin_desc">Volver a lanzar el dado mientras aún gira</string>
+</resources>

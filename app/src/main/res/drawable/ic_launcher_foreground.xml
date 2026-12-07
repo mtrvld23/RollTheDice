@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A die with five pips; the adaptive icon safe zone is the central 66dp of 108. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#F4F4F2"
+        android:pathData="M42,32 L66,32 A10,10 0 0 1 76,42 L76,66 A10,10 0 0 1 66,76 L42,76 A10,10 0 0 1 32,66 L32,42 A10,10 0 0 1 42,32 Z" />
+    <path
+        android:fillColor="#17181B"
+        android:pathData="M45,45 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M63,45 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M54,54 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M45,63 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M63,63 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+</vector>
