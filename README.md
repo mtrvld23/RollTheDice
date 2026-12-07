@@ -26,8 +26,8 @@ The app uses your phone's language. If your language isn't supported, it starts 
 
 ## License
 
-Roll The Dice is released under the [PolyForm Noncommercial License 1.0.0](LICENSE).
-You are free to use, study and modify the code and to share your own versions, as long as it is not for commercial purposes.
-Keep the license and the copyright notice with any copy you share.
+Licensed under the [GNU General Public License v3.0](LICENSE).
+You are free to use, study, modify and share the code. If you distribute your own version,
+it must also be released under GPL-3.0 with its source code available, and keep the copyright notice.
 
 Copyright (c) 2026 mtrvld23
