@@ -31,7 +31,22 @@ import androidx.compose.ui.unit.sp
 import com.rollthedice.R
 import com.rollthedice.data.DiceStats
 import java.util.Locale
-
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.LayoutDirection
+import kotlin.math.roundToInt
 /** Stats right above the roll area: total rolls, average and face distribution. */
 @Composable
 fun StatsPanel(stats: DiceStats, theme: DiceTheme, rolling: Boolean) {
@@ -62,41 +77,76 @@ private fun Metric(label: String, value: String, theme: DiceTheme) {
 private fun Distribution(stats: DiceStats, theme: DiceTheme, highlight: Int?) {
     val max = stats.faceCounts.maxOrNull()?.coerceAtLeast(1) ?: 1
     val n = stats.faceCounts.size
-    // Up to 12 faces fit in one row; bigger dice (D20) get rows of 10 so digits stay readable.
-    val perRow = if (n <= 12) n else 10
-    val twoRows = n > perRow
-    val gap = when { perRow <= 6 -> 10.dp; perRow <= 10 -> 6.dp; else -> 4.dp }
-    val countSize = if (perRow <= 10) 11.sp else 10.sp
-    val labelSize = if (perRow <= 8) 13.sp else 12.sp
-    val barArea = if (twoRows) BAR_AREA_COMPACT else BAR_AREA
-    Column {
-        (1..n).chunked(perRow).forEachIndexed { rowIndex, faces ->
-            if (rowIndex > 0) Spacer(Modifier.height(10.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(gap),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                for (v in faces) key(stats.die, v) {
-                    Bar(
-                        value = v,
-                        count = stats.faceCounts[v - 1],
-                        max = max,
-                        active = v == highlight,
-                        barArea = barArea,
-                        countSize = countSize,
-                        labelSize = labelSize,
-                        theme = theme,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                // Keep column widths equal when the last row is shorter.
-                repeat(perRow - faces.size) { Spacer(Modifier.weight(1f)) }
+    val gap = if (n <= 6) 10.dp else 6.dp
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val fitWidth = (maxWidth - gap * (n - 1)) / n
+        // Columns never get narrower than MIN_COLUMN: if they don't fit (D12, D20), the chart scrolls.
+        val scrollable = fitWidth < MIN_COLUMN
+        val column = if (scrollable) MIN_COLUMN else fitWidth
+        val scroll = rememberScrollState()
+        val density = LocalDensity.current
+
+        // After each roll, bring the rolled number's column to the middle of the visible area.
+        LaunchedEffect(stats.die, stats.total) {
+            val face = stats.last ?: return@LaunchedEffect
+            if (!scrollable) return@LaunchedEffect
+            val target = with(density) {
+                ((column + gap) * (face - 1) - (maxWidth - column) / 2).toPx()
+            }
+            scroll.animateScrollTo(target.roundToInt().coerceIn(0, scroll.maxValue))
+        }
+
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .then(if (scrollable) Modifier.edgeFade(scroll).horizontalScroll(scroll) else Modifier),
+            horizontalArrangement = Arrangement.spacedBy(gap),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            for (v in 1..n) key(stats.die, v) {
+                Bar(
+                    value = v,
+                    count = stats.faceCounts[v - 1],
+                    max = max,
+                    active = v == highlight,
+                    barArea = BAR_AREA,
+                    countSize = 11.sp,
+                    labelSize = 13.sp,
+                    theme = theme,
+                    modifier = Modifier.width(column),
+                )
             }
         }
     }
 }
 
+/** Fades the start/end edges while there is more content to scroll to in that direction. */
+private fun Modifier.edgeFade(scroll: ScrollState): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val fade = FADE_WIDTH.toPx().coerceAtMost(size.width / 4)
+            val rtl = layoutDirection == LayoutDirection.Rtl
+            val fadeStart = scroll.value > 0
+            val fadeEnd = scroll.value < scroll.maxValue
+            val fadeLeft = if (rtl) fadeEnd else fadeStart
+            val fadeRight = if (rtl) fadeStart else fadeEnd
+            if (fadeLeft) {
+                drawRect(
+                    Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = fade),
+                    size = Size(fade, size.height),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+            if (fadeRight) {
+                drawRect(
+                    Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - fade, endX = size.width),
+                    topLeft = Offset(size.width - fade, 0f),
+                    size = Size(fade, size.height),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+        }
 @Composable
 private fun Bar(
     value: Int,
@@ -142,7 +192,8 @@ private fun Bar(
     }
 }
 
-private const val BAR_AREA_COMPACT = 26f
+private val MIN_COLUMN = 30.dp
+private val FADE_WIDTH = 28.dp
 private const val BAR_AREA = 40f
 
 /** The app language's locale, but always with Latin digits, like every other number on screen. */

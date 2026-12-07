@@ -1,6 +1,16 @@
 package com.rollthedice.ui
 
 import androidx.appcompat.app.AppCompatDelegate
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.res.Configuration
+import android.content.res.Resources
+import android.view.View
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import java.util.Locale
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,20 +43,80 @@ import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
 
 /**
- * The language the UI is actually shown in. On first launch this is the system language
- * if supported; otherwise resources come from values/ (English).
+ * The app language as Compose state: the single source of truth for the UI.
+ *
+ * `null` means "not chosen in this session": the UI follows the activity configuration, which at
+ * startup already carries the stored per-app language (or the system language). Once the user picks
+ * a language, it is set here synchronously on the main thread, so every text recomposes at once.
+ * This matters below Android 13: there AppCompat swaps the resources but Compose is not told about
+ * it, so without this state the UI would only update on the next unrelated recomposition.
  */
-@Composable
-fun currentLanguage(): AppLanguage = AppLanguages.forLanguage(LocalConfiguration.current.locales[0].language)
+object AppLocale {
+    var selected: AppLanguage? by mutableStateOf(null)
+        private set
 
-/**
- * Language selection via the per-app language API: Android 13+ stores it itself (and shows it
- * in the system app settings); on older versions AppCompat stores it.
- */
-fun applyLanguage(language: AppLanguage) {
-    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language.tag))
+    /** Applies [language] in the UI right away and persists it through the per-app language API. */
+    fun apply(language: AppLanguage) {
+        selected = language
+        // Android 13+ stores it itself (and shows it in the system app settings); on older versions
+        // AppCompat stores it. MainActivity handles the resulting config change without recreation.
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language.tag))
+    }
 }
 
+/**
+ * The language the UI is shown in. On first launch this is the system language if supported;
+ * otherwise resources come from values/ (English).
+ */
+@Composable
+fun currentLanguage(): AppLanguage =
+    AppLocale.selected ?: AppLanguages.forLanguage(LocalConfiguration.current.locales[0].language)
+
+fun applyLanguage(language: AppLanguage) = AppLocale.apply(language)
+
+/**
+ * Provides [LocalConfiguration], [LocalContext] resources and [LocalLayoutDirection] for the chosen
+ * app language, so stringResource()/pluralStringResource() pick it up immediately on every API level.
+ * Dialogs have their own window and composition locals, so each dialog wraps its content in this too.
+ */
+@Composable
+fun LocalizedContent(content: @Composable () -> Unit) {
+    val language = AppLocale.selected
+    val baseContext = LocalContext.current
+    val baseConfig = LocalConfiguration.current
+    val baseDirection = LocalLayoutDirection.current
+    // The provider is always present (even before a language is picked), so the first switch
+    // doesn't change the composition structure and nothing below it (the 3D view) is recreated.
+    val config = remember(baseConfig, language) {
+        if (language == null) baseConfig else {
+            val locale = Locale.forLanguageTag(language.tag)
+            Configuration(baseConfig).apply {
+                setLocale(locale)
+                setLayoutDirection(locale)
+            }
+        }
+    }
+    val context = remember(baseContext, config) {
+        if (config === baseConfig) baseContext else LocalizedContext(baseContext, config)
+    }
+    val direction = when {
+        language == null -> baseDirection
+        config.layoutDirection == View.LAYOUT_DIRECTION_RTL -> LayoutDirection.Rtl
+        else -> LayoutDirection.Ltr
+    }
+    CompositionLocalProvider(
+        LocalConfiguration provides config,
+        LocalContext provides context,
+        LocalLayoutDirection provides direction,
+        content = content,
+    )
+}
+
+/** Keeps the original (activity) context for everything except resources, which use [config]. */
+private class LocalizedContext(base: Context, config: Configuration) : ContextWrapper(base) {
+    private val localizedResources: Resources = base.createConfigurationContext(config).resources
+    override fun getResources(): Resources = localizedResources
+}
 /**
  * Language picker: native language names as tiles in two columns.
  * The tapped tile is highlighted at once; the language is applied in place (MainActivity handles

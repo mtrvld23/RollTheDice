@@ -47,13 +47,15 @@ import com.rollthedice.R
 @Composable
 internal fun DialogCard(theme: DiceTheme, onDismiss: () -> Unit, content: @Composable () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(theme.surface)
-                .padding(24.dp),
-        ) { content() }
+        LocalizedContent {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(theme.surface)
+                    .padding(24.dp),
+            ) { content() }
+        }
     }
 }
 

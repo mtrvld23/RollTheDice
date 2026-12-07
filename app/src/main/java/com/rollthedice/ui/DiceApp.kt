@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
@@ -53,6 +55,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -95,14 +98,16 @@ fun DiceApp(vm: DiceViewModel = viewModel()) {
     }
 
     MaterialTheme(colorScheme = scheme) {
-        Box(Modifier.fillMaxSize().background(bg)) {
-            val s = stats
-            val st = settings
-            if (s != null && st != null) {
-                MainContent(s, st, theme, rolling, vm)
+        LocalizedContent {
+            Box(Modifier.fillMaxSize().background(bg)) {
+                val s = stats
+                val st = settings
+                if (s != null && st != null) {
+                    MainContent(s, st, theme, rolling, vm)
+                }
+                ConfettiOverlay(vm.celebrations, theme, Modifier.fillMaxSize())
+                NoticeHost(vm, theme)
             }
-            ConfettiOverlay(vm.celebrations, theme, Modifier.fillMaxSize())
-            NoticeHost(vm, theme)
         }
     }
 }
@@ -121,8 +126,8 @@ private fun MainContent(stats: DiceStats, settings: Settings, theme: DiceTheme, 
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         TitleBar(theme, language, settings.die, onLanguage = { showLanguage = true }, onDice = { showDice = true }, onSettings = { showSettings = true })
-        RankHeader(stats, theme)
-        AchievementsHeader(stats, theme, onClick = { showAchievements = true })
+        RankHeader(stats, theme, onAchievements = { showAchievements = true })
+        Spacer(Modifier.height(18.dp))
         StatsPanel(stats, theme, rolling)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             DiceView(
@@ -204,32 +209,83 @@ private fun DieButton(theme: DiceTheme, die: DieType, onClick: () -> Unit) {
 }
 
 @Composable
-private fun RankHeader(stats: DiceStats, theme: DiceTheme) {
+private fun RankHeader(stats: DiceStats, theme: DiceTheme, onAchievements: () -> Unit) {
     val next = Ranks.next(stats.allTotal)
+    // Rank on the start side takes the remaining width; achievements sit on the end side with a capped
+    // width, so long rank names wrap instead of running into the achievements block.
     Row(
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 12.dp),
+        verticalAlignment = Alignment.Top,
     ) {
         Column(Modifier.weight(1f)) {
             Caption(stringResource(R.string.caption_rank), theme)
-            Text(
-                stringResource(rankTitleRes(stats.rank)),
-                color = theme.text,
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Light,
-            )
+            Spacer(Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(rankIcon(stats.rank), contentDescription = null, tint = theme.accent, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    stringResource(rankTitleRes(stats.rank)),
+                    color = theme.text,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Light,
+                    lineHeight = 28.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Spacer(Modifier.height(8.dp))
-            ThinProgress(Ranks.progress(stats.allTotal), theme, Modifier.width(180.dp))
+            ThinProgress(Ranks.progress(stats.allTotal), theme, Modifier.fillMaxWidth(0.85f))
             Spacer(Modifier.height(4.dp))
             Text(
                 if (next == null) stringResource(R.string.rank_highest) else stringResource(R.string.rank_next, stringResource(rankTitleRes(next)), (next.threshold - stats.allTotal).toString()),
                 color = theme.textMuted,
                 fontSize = 12.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        Spacer(Modifier.width(12.dp))
+        AchievementsBlock(stats, theme, onAchievements)
     }
 }
 
+@Composable
+private fun AchievementsBlock(stats: DiceStats, theme: DiceTheme, onClick: () -> Unit) {
+    val opened = Achievements.unlockedTiers(stats.events)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val locale = LocalConfiguration.current.locales[0]
+    Column(
+        Modifier
+            .widthIn(max = 184.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick, role = Role.Button)
+            .padding(start = 12.dp, end = 12.dp, bottom = 6.dp),
+        horizontalAlignment = Alignment.End,
+    ) {
+        Text(
+            stringResource(R.string.achievements).uppercase(locale),
+            color = theme.textMuted,
+            fontSize = 11.sp,
+            letterSpacing = 2.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(2.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // In RTL, write the fraction without spaces so Unicode BiDi keeps it as one left-to-right number.
+            Text(
+                if (rtl) "$opened/${Achievements.totalTiers}" else "$opened / ${Achievements.totalTiers}",
+                color = theme.text,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Light,
+                lineHeight = 28.sp,
+                maxLines = 1,
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(if (rtl) "‹" else "›", color = theme.textMuted, fontSize = 20.sp)
+        }
+    }
+}
 @Composable
 private fun SettingsButton(theme: DiceTheme, onClick: () -> Unit) {
     Box(
@@ -245,26 +301,6 @@ private fun SettingsButton(theme: DiceTheme, onClick: () -> Unit) {
             tint = theme.text,
             modifier = Modifier.size(24.dp),
         )
-    }
-}
-
-@Composable
-private fun AchievementsHeader(stats: DiceStats, theme: DiceTheme, onClick: () -> Unit) {
-    val opened = Achievements.unlockedTiers(stats.events)
-    Row(
-        Modifier
-            .padding(horizontal = 12.dp, vertical = 10.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(stringResource(R.string.achievements), color = theme.text, fontSize = 15.sp)
-        Spacer(Modifier.width(8.dp))
-        // In RTL, write the fraction without spaces so Unicode BiDi keeps it as one left-to-right number.
-        Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "$opened/${Achievements.totalTiers}" else "$opened / ${Achievements.totalTiers}", color = theme.textMuted, fontSize = 15.sp)
-        Spacer(Modifier.width(6.dp))
-        Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "‹" else "›", color = theme.textMuted, fontSize = 18.sp)
     }
 }
 
