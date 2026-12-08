@@ -91,4 +91,22 @@
     <string name="ach_full_set_desc">Solo numeri diversi di fila: tutte le facce del D4 o D6, 6 diversi su D8–D20</string>
     <string name="ach_respin_title">Ci ho ripensato</string>
     <string name="ach_respin_desc">Rilanciare il dado mentre gira ancora</string>
+
+    <string name="caption_history">CRONOLOGIA</string>
+    <string name="history_title">Cronologia dei lanci</string>
+    <string name="history_empty">Ancora nessun lancio</string>
+    <string name="hint_tap_any">Tocca un dado qualsiasi per lanciare</string>
+    <string name="caption_sets">SET</string>
+    <string name="set_create">Crea set</string>
+    <string name="dice_select">Scegli</string>
+    <string name="dice_count">Dadi: %1$s / %2$s</string>
+    <string name="set_delete">Elimina</string>
+    <string name="cd_delete_set">Elimina set %1$s</string>
+    <string name="cd_fewer">Meno %1$s</string>
+    <string name="cd_more">Più %1$s</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$s lancio</item>
+        <item quantity="many">%1$s lanci</item>
+        <item quantity="other">%1$s lanci</item>
+    </plurals>
 </resources>

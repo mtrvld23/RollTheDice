@@ -87,4 +87,21 @@
     <string name="ach_full_set_desc">Nur verschiedene Zahlen in Folge: alle Seiten bei D4 oder D6, 6 verschiedene bei D8–D20</string>
     <string name="ach_respin_title">Umentschieden</string>
     <string name="ach_respin_desc">Den Würfel neu werfen, während er sich noch dreht</string>
+
+    <string name="caption_history">VERLAUF</string>
+    <string name="history_title">Wurfverlauf</string>
+    <string name="history_empty">Noch keine Würfe</string>
+    <string name="hint_tap_any">Tippe auf einen Würfel, um zu würfeln</string>
+    <string name="caption_sets">SETS</string>
+    <string name="set_create">Set erstellen</string>
+    <string name="dice_select">Auswählen</string>
+    <string name="dice_count">Würfel: %1$s / %2$s</string>
+    <string name="set_delete">Löschen</string>
+    <string name="cd_delete_set">Set %1$s löschen</string>
+    <string name="cd_fewer">Weniger %1$s</string>
+    <string name="cd_more">Mehr %1$s</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$s Wurf</item>
+        <item quantity="other">%1$s Würfe</item>
+    </plurals>
 </resources>

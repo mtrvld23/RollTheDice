@@ -16,6 +16,8 @@ A minimalist 3D dice roller for Android. Tap the die and watch it tumble, bounce
 - **Six dice:** D4, D6, D8, D10, D12 and D20, with realistic physics
 - **Tap to roll:** tap again while the die is spinning to re-roll it; every roll lasts under 2 seconds
 - **Statistics for each die:** number of rolls, average result and how often each number comes up
+- **Roll history:** the last rolls in a small matrix next to the statistics; tap it to see the full history
+- **Dice sets:** roll up to 10 dice at once, mixing any types; save your sets, see the total of every throw and each set's own history
 - **Ranks and achievements:** level up as you roll and unlock achievements on any die, with confetti and a gentle vibration
 - **9 themes:** three dark, three mid-tone and three light
 - **Pips or numbers** on the classic six-sided die

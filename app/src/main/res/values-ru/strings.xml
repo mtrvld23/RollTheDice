@@ -95,4 +95,23 @@
     <string name="ach_full_set_desc">Подряд только разные числа: все грани D4 или D6, 6 разных на D8–D20</string>
     <string name="ach_respin_title">Передумал</string>
     <string name="ach_respin_desc">Перекрутить кубик, пока он ещё вращается</string>
+
+    <string name="caption_history">ИСТОРИЯ</string>
+    <string name="history_title">История бросков</string>
+    <string name="history_empty">Бросков пока нет</string>
+    <string name="hint_tap_any">Нажмите на любой кубик, чтобы бросить</string>
+    <string name="caption_sets">СБОРКИ</string>
+    <string name="set_create">Создать сборку</string>
+    <string name="dice_select">Выбрать</string>
+    <string name="dice_count">Кубиков: %1$s / %2$s</string>
+    <string name="set_delete">Удалить</string>
+    <string name="cd_delete_set">Удалить сборку %1$s</string>
+    <string name="cd_fewer">Меньше %1$s</string>
+    <string name="cd_more">Больше %1$s</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$s бросок</item>
+        <item quantity="few">%1$s броска</item>
+        <item quantity="many">%1$s бросков</item>
+        <item quantity="other">%1$s броска</item>
+    </plurals>
 </resources>

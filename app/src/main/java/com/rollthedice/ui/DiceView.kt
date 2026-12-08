@@ -12,6 +12,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.rollthedice.engine.DieRoll
 import com.rollthedice.engine.DieType
 import com.rollthedice.render.DiceSurfaceView
 import com.rollthedice.render.DiceViewListener
@@ -19,14 +20,14 @@ import com.rollthedice.render.DiceViewListener
 /** 3D die scene (a GLSurfaceView inside Compose). */
 @Composable
 fun DiceView(
-    die: DieType,
-    initialFace: Int,
+    dice: List<DieType>,
+    initialFaces: List<Int>?,
     theme: DiceTheme,
     digitFaces: Boolean,
     soundEnabled: Boolean,
     hapticsEnabled: Boolean,
     onRollStarted: (Boolean) -> Unit,
-    onRollFinished: (DieType, Int) -> Unit,
+    onRollFinished: (List<DieRoll>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val started by rememberUpdatedState(onRollStarted)
@@ -36,10 +37,10 @@ fun DiceView(
     AndroidView(
         modifier = modifier,
         factory = { ctx ->
-            DiceSurfaceView(ctx, die, initialFace).also { v ->
+            DiceSurfaceView(ctx, dice, initialFaces).also { v ->
                 v.listener = object : DiceViewListener {
                     override fun onRollStarted(respin: Boolean) = started(respin)
-                    override fun onRollFinished(die: DieType, value: Int) = finished(die, value)
+                    override fun onRollFinished(results: List<DieRoll>) = finished(results)
                 }
                 glView = v
             }
@@ -48,7 +49,7 @@ fun DiceView(
             it.setSceneColors(theme.sceneColors(), digitFaces)
             it.soundEnabled = soundEnabled
             it.hapticsEnabled = hapticsEnabled
-            it.setDie(die, initialFace)
+            it.setDice(dice, initialFaces)
         },
     )
 

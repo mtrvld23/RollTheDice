@@ -91,4 +91,22 @@
     <string name="ach_full_set_desc">Uniquement des nombres différents de suite : toutes les faces du D4 ou du D6, 6 différents sur D8–D20</string>
     <string name="ach_respin_title">Changement d’avis</string>
     <string name="ach_respin_desc">Relancer le dé pendant qu’il tourne encore</string>
+
+    <string name="caption_history">HISTORIQUE</string>
+    <string name="history_title">Historique des lancers</string>
+    <string name="history_empty">Aucun lancer pour l’instant</string>
+    <string name="hint_tap_any">Touchez un dé pour lancer</string>
+    <string name="caption_sets">ENSEMBLES</string>
+    <string name="set_create">Créer un ensemble</string>
+    <string name="dice_select">Choisir</string>
+    <string name="dice_count">Dés : %1$s / %2$s</string>
+    <string name="set_delete">Supprimer</string>
+    <string name="cd_delete_set">Supprimer l’ensemble %1$s</string>
+    <string name="cd_fewer">Moins de %1$s</string>
+    <string name="cd_more">Plus de %1$s</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$s lancer</item>
+        <item quantity="many">%1$s lancers</item>
+        <item quantity="other">%1$s lancers</item>
+    </plurals>
 </resources>

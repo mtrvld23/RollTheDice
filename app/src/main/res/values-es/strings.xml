@@ -91,4 +91,22 @@
     <string name="ach_full_set_desc">Solo números distintos seguidos: todas las caras del D4 o D6, 6 distintos en D8–D20</string>
     <string name="ach_respin_title">Me lo pensé mejor</string>
     <string name="ach_respin_desc">Volver a lanzar el dado mientras aún gira</string>
+
+    <string name="caption_history">HISTORIAL</string>
+    <string name="history_title">Historial de tiradas</string>
+    <string name="history_empty">Aún no hay tiradas</string>
+    <string name="hint_tap_any">Toca cualquier dado para lanzar</string>
+    <string name="caption_sets">CONJUNTOS</string>
+    <string name="set_create">Crear conjunto</string>
+    <string name="dice_select">Elegir</string>
+    <string name="dice_count">Dados: %1$s / %2$s</string>
+    <string name="set_delete">Eliminar</string>
+    <string name="cd_delete_set">Eliminar conjunto %1$s</string>
+    <string name="cd_fewer">Menos %1$s</string>
+    <string name="cd_more">Más %1$s</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$s tirada</item>
+        <item quantity="many">%1$s tiradas</item>
+        <item quantity="other">%1$s tiradas</item>
+    </plurals>
 </resources>

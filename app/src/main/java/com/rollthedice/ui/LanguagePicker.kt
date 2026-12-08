@@ -8,6 +8,8 @@ import android.content.res.Resources
 import android.view.View
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import java.util.Locale
@@ -104,8 +106,12 @@ fun LocalizedContent(content: @Composable () -> Unit) {
         config.layoutDirection == View.LAYOUT_DIRECTION_RTL -> LayoutDirection.Rtl
         else -> LayoutDirection.Ltr
     }
+    // The layout is designed for a fixed text size: the system font scale doesn't enlarge it.
+    val baseDensity = LocalDensity.current
+    val density = remember(baseDensity) { Density(baseDensity.density, 1f) }
     CompositionLocalProvider(
         LocalConfiguration provides config,
+        LocalDensity provides density,
         LocalContext provides context,
         LocalLayoutDirection provides direction,
         content = content,
@@ -136,7 +142,8 @@ fun LanguagePickerDialog(theme: DiceTheme, caption: String, selected: AppLanguag
     DialogCard(theme, onDismiss) {
         Caption(caption, theme)
         Spacer(Modifier.height(16.dp))
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        val scroll = rememberScrollState()
+        Column(Modifier.fadingEdges(scroll, vertical = true).verticalScroll(scroll)) {
             AppLanguages.all.chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { lang ->

@@ -90,4 +90,21 @@
     <string name="ach_full_set_desc">Only different numbers in a row: every face of D4 or D6, 6 different on D8–D20</string>
     <string name="ach_respin_title">Changed My Mind</string>
     <string name="ach_respin_desc">Respin the die while it is still spinning</string>
+
+    <string name="caption_history">HISTORY</string>
+    <string name="history_title">Roll history</string>
+    <string name="history_empty">No rolls yet</string>
+    <string name="hint_tap_any">Tap any die to roll</string>
+    <string name="caption_sets">SETS</string>
+    <string name="set_create">Create set</string>
+    <string name="dice_select">Select</string>
+    <string name="dice_count">Dice: %1$s / %2$s</string>
+    <string name="set_delete">Delete</string>
+    <string name="cd_delete_set">Delete set %1$s</string>
+    <string name="cd_fewer">Fewer %1$s</string>
+    <string name="cd_more">More %1$s</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$s roll</item>
+        <item quantity="other">%1$s rolls</item>
+    </plurals>
 </resources>

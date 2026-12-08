@@ -12,6 +12,8 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -66,6 +68,7 @@ import com.rollthedice.Notice
 import com.rollthedice.R
 import com.rollthedice.data.DiceStats
 import com.rollthedice.data.Settings
+import com.rollthedice.engine.DieRoll
 import com.rollthedice.engine.DieType
 import com.rollthedice.game.Achievements
 import com.rollthedice.game.Ranks
@@ -76,6 +79,7 @@ fun DiceApp(vm: DiceViewModel = viewModel()) {
     val stats by vm.stats.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val rolling by vm.rolling.collectAsStateWithLifecycle()
+    val history by vm.history.collectAsStateWithLifecycle()
 
     val theme = DiceThemes.byId(settings?.themeId ?: DiceThemes.all.first().id)
     val bg by animateColorAsState(theme.background, tween(400), label = "bg")
@@ -102,8 +106,11 @@ fun DiceApp(vm: DiceViewModel = viewModel()) {
             Box(Modifier.fillMaxSize().background(bg)) {
                 val s = stats
                 val st = settings
-                if (s != null && st != null) {
-                    MainContent(s, st, theme, rolling, vm)
+                // Wait for the first history load too, so the dice appear showing their last results.
+                if (s != null && st != null && history != null) {
+                    // While another die's history loads, show an empty one rather than the old one.
+                    val entries = history?.takeIf { it.key == st.historyKey }?.entries
+                    MainContent(s, st, entries, theme, rolling, vm)
                 }
                 ConfettiOverlay(vm.celebrations, theme, Modifier.fillMaxSize())
                 NoticeHost(vm, theme)
@@ -113,8 +120,12 @@ fun DiceApp(vm: DiceViewModel = viewModel()) {
 }
 
 @Composable
-private fun MainContent(stats: DiceStats, settings: Settings, theme: DiceTheme, rolling: Boolean, vm: DiceViewModel) {
+private fun MainContent(stats: DiceStats, settings: Settings, history: List<List<DieRoll>>?, theme: DiceTheme, rolling: Boolean, vm: DiceViewModel) {
     var showAchievements by remember { mutableStateOf(false) }
+    var showHistory by remember { mutableStateOf(false) }
+    val set = settings.activeSet
+    val entries = history ?: emptyList()
+    val lastThrow = entries.lastOrNull()?.takeIf { t -> t.map { it.die } == settings.dice }
     var showSettings by remember { mutableStateOf(false) }
     var showDice by remember { mutableStateOf(false) }
     var showLanguage by remember { mutableStateOf(false) }
@@ -125,14 +136,20 @@ private fun MainContent(stats: DiceStats, settings: Settings, theme: DiceTheme, 
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        TitleBar(theme, language, settings.die, onLanguage = { showLanguage = true }, onDice = { showDice = true }, onSettings = { showSettings = true })
+        TitleBar(theme, language, settings, onLanguage = { showLanguage = true }, onDice = { showDice = true }, onSettings = { showSettings = true })
+        if (set != null) SetNameLine(set.displayLabel, theme)
         RankHeader(stats, theme, onAchievements = { showAchievements = true })
-        Spacer(Modifier.height(18.dp))
-        StatsPanel(stats, theme, rolling)
+        Spacer(Modifier.height(14.dp))
+        if (set == null) {
+            StatsPanel(stats, theme, rolling, entries, onHistory = { showHistory = true })
+        } else {
+            // Sets have no distribution: the recent throws take that place.
+            SetRollRows(entries, theme, onClick = { showHistory = true })
+        }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             DiceView(
-                die = stats.die,
-                initialFace = stats.last ?: stats.die.sides,
+                dice = settings.dice,
+                initialFaces = if (set == null) listOf(stats.last ?: stats.die.sides) else lastThrow?.map { it.value },
                 theme = theme,
                 digitFaces = settings.digitFaces,
                 soundEnabled = settings.sound,
@@ -141,13 +158,29 @@ private fun MainContent(stats: DiceStats, settings: Settings, theme: DiceTheme, 
                 onRollFinished = vm::onRollFinished,
                 modifier = Modifier.fillMaxSize(),
             )
-            ResultLabel(stats, rolling, theme, Modifier.align(Alignment.BottomCenter))
+            if (set == null) {
+                ResultLabel(stats, rolling, theme, Modifier.align(Alignment.BottomCenter))
+            } else {
+                // The dice of each throw are listed in the rows above; here only the total of the last one.
+                SetSumLabel(lastThrow?.sumOf { it.value }, rolling, theme, Modifier.align(Alignment.BottomCenter))
+            }
         }
     }
 
     if (showAchievements) AchievementsDialog(stats, theme) { showAchievements = false }
+    if (showHistory) {
+        HistoryDialog(entries, set?.displayLabel ?: settings.die.label, isSet = set != null, theme) { showHistory = false }
+    }
     if (showDice) {
-        DicePickerDialog(theme, selected = settings.die, onSelect = { vm.setDie(it); showDice = false }) { showDice = false }
+        DicePickerDialog(
+            theme,
+            die = settings.die,
+            activeSet = set,
+            sets = settings.sets,
+            onSelectDie = vm::setDie,
+            onSelectSet = vm::selectSet,
+            onDeleteSet = vm::deleteSet,
+        ) { showDice = false }
     }
     if (showLanguage) {
         LanguagePickerDialog(theme, stringResource(R.string.caption_language), selected = language, onSelect = ::applyLanguage) { showLanguage = false }
@@ -170,7 +203,7 @@ private fun MainContent(stats: DiceStats, settings: Settings, theme: DiceTheme, 
 }
 
 @Composable
-private fun TitleBar(theme: DiceTheme, language: AppLanguage, die: DieType, onLanguage: () -> Unit, onDice: () -> Unit, onSettings: () -> Unit) {
+private fun TitleBar(theme: DiceTheme, language: AppLanguage, settings: Settings, onLanguage: () -> Unit, onDice: () -> Unit, onSettings: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -184,15 +217,21 @@ private fun TitleBar(theme: DiceTheme, language: AppLanguage, die: DieType, onLa
             modifier = Modifier.weight(1f),
         )
         LanguageButton(theme, language, onLanguage)
-        DieButton(theme, die, onDice)
+        val set = settings.activeSet
+        if (set == null) {
+            DieButton(theme, settings.die.label, onDice, label = settings.die.label) { DieGlyph(settings.die, theme.text, it) }
+        } else {
+            // A set's name can be long: the button shows only the set icon, the name is under the title bar.
+            DieButton(theme, set.displayLabel, onDice, label = null) { SetGlyph(theme.text, it) }
+        }
         SettingsButton(theme, onSettings)
     }
 }
 
 /** Die picker button: outline of the current die and its label. */
 @Composable
-private fun DieButton(theme: DiceTheme, die: DieType, onClick: () -> Unit) {
-    val dieDescription = stringResource(R.string.cd_die, die.label)
+private fun DieButton(theme: DiceTheme, description: String, onClick: () -> Unit, label: String?, glyph: @Composable (Modifier) -> Unit) {
+    val dieDescription = stringResource(R.string.cd_die, description)
     Row(
         Modifier
             .height(44.dp)
@@ -202,10 +241,31 @@ private fun DieButton(theme: DiceTheme, die: DieType, onClick: () -> Unit) {
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DieGlyph(die, theme.text, Modifier.size(22.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(die.label, color = theme.text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        glyph(Modifier.size(22.dp))
+        if (label != null) {
+            Spacer(Modifier.width(6.dp))
+            Text(label, color = theme.text, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        }
     }
+}
+
+/** The name of the selected set on one line across the screen; scrolls sideways if it is longer. */
+@Composable
+private fun SetNameLine(name: String, theme: DiceTheme) {
+    val scroll = rememberScrollState()
+    Text(
+        name,
+        color = theme.text,
+        fontSize = 15.sp,
+        fontWeight = FontWeight.Medium,
+        maxLines = 1,
+        softWrap = false,
+        modifier = Modifier
+            .fillMaxWidth()
+            .fadingEdges(scroll)
+            .horizontalScroll(scroll)
+            .padding(horizontal = 24.dp, vertical = 2.dp),
+    )
 }
 
 @Composable
@@ -317,6 +377,22 @@ private fun ResultLabel(stats: DiceStats, rolling: Boolean, theme: DiceTheme, mo
         }
         AnimatedVisibility(visible = stats.total == 0 && !rolling, enter = fadeIn(), exit = fadeOut()) {
             Text(stringResource(R.string.hint_tap), color = theme.textMuted, fontSize = 14.sp)
+        }
+    }
+}
+
+@Composable
+private fun SetSumLabel(sum: Int?, rolling: Boolean, theme: DiceTheme, modifier: Modifier) {
+    Box(modifier.padding(bottom = 28.dp), contentAlignment = Alignment.Center) {
+        AnimatedVisibility(
+            visible = !rolling && sum != null,
+            enter = fadeIn(tween(250)) + scaleIn(initialScale = 0.85f),
+            exit = fadeOut(tween(120)),
+        ) {
+            Text(sum?.toString() ?: "", color = theme.text, fontSize = 56.sp, fontWeight = FontWeight.Thin)
+        }
+        AnimatedVisibility(visible = sum == null && !rolling, enter = fadeIn(), exit = fadeOut()) {
+            Text(stringResource(R.string.hint_tap_any), color = theme.textMuted, fontSize = 14.sp)
         }
     }
 }

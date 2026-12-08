@@ -30,46 +30,56 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rollthedice.R
 import com.rollthedice.data.DiceStats
+import com.rollthedice.engine.DieRoll
 import java.util.Locale
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.roundToInt
 /** Stats right above the roll area: total rolls, average and face distribution. */
 @Composable
-fun StatsPanel(stats: DiceStats, theme: DiceTheme, rolling: Boolean) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
-        Row {
-            Metric(stringResource(R.string.stat_rolls, stats.die.label), stats.total.toString(), theme)
-            Spacer(Modifier.width(36.dp))
-            Metric(
-                stringResource(R.string.stat_average),
-                if (stats.total == 0) "—" else String.format(numberLocale(), "%.2f", stats.average),
-                theme,
-            )
+fun StatsPanel(stats: DiceStats, theme: DiceTheme, rolling: Boolean, history: List<List<DieRoll>>, onHistory: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp)) {
+        // Metrics on the start side take the free width (and wrap their captions);
+        // the matrix of recent rolls sits on the end side, under the achievements block.
+        // The matrix is fitted to the height of the metrics and aligned with their bottom, so it
+        // never reaches down to the chart (a caption that wraps makes the metrics, and rows, taller).
+        var metricsHeight by remember { mutableIntStateOf(0) }
+        val density = LocalDensity.current
+        val rowHeight = if (metricsHeight == 0) MATRIX_ROW else with(density) {
+            ((metricsHeight.toDp() - MATRIX_PAD) / 3).coerceIn(MIN_MATRIX_ROW, MATRIX_ROW)
         }
-        Spacer(Modifier.height(14.dp))
-        Distribution(stats, theme, highlight = if (rolling) null else stats.last)
+        Row(verticalAlignment = Alignment.Bottom) {
+            Row(Modifier.weight(1f).onSizeChanged { metricsHeight = it.height }) {
+                Metric(stringResource(R.string.stat_rolls, stats.die.label), stats.total.toString(), theme, Modifier.weight(1f, fill = false))
+                Spacer(Modifier.width(28.dp))
+                Metric(
+                    stringResource(R.string.stat_average),
+                    if (stats.total == 0) "—" else String.format(numberLocale(), "%.2f", stats.average),
+                    theme,
+                    Modifier.weight(1f, fill = false),
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            RollMatrix(history, theme, onHistory, rowHeight = rowHeight)
+        }
+        Spacer(Modifier.height(16.dp))
+        Box(Modifier.padding(end = 6.dp)) {
+            Distribution(stats, theme, highlight = if (rolling) null else stats.last)
+        }
     }
 }
 
 @Composable
-private fun Metric(label: String, value: String, theme: DiceTheme) {
-    Column {
+private fun Metric(label: String, value: String, theme: DiceTheme, modifier: Modifier = Modifier) {
+    Column(modifier) {
         Caption(label, theme)
-        Text(value, color = theme.text, fontSize = 22.sp, fontWeight = FontWeight.Light)
+        Text(value, color = theme.text, fontSize = 22.sp, fontWeight = FontWeight.Light, maxLines = 1)
     }
 }
 
@@ -99,7 +109,7 @@ private fun Distribution(stats: DiceStats, theme: DiceTheme, highlight: Int?) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .then(if (scrollable) Modifier.edgeFade(scroll).horizontalScroll(scroll) else Modifier),
+                .then(if (scrollable) Modifier.fadingEdges(scroll, width = FADE_WIDTH).horizontalScroll(scroll) else Modifier),
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.Bottom,
         ) {
@@ -120,33 +130,7 @@ private fun Distribution(stats: DiceStats, theme: DiceTheme, highlight: Int?) {
     }
 }
 
-/** Fades the start/end edges while there is more content to scroll to in that direction. */
-private fun Modifier.edgeFade(scroll: ScrollState): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawWithContent {
-            drawContent()
-            val fade = FADE_WIDTH.toPx().coerceAtMost(size.width / 4)
-            val rtl = layoutDirection == LayoutDirection.Rtl
-            val fadeStart = scroll.value > 0
-            val fadeEnd = scroll.value < scroll.maxValue
-            val fadeLeft = if (rtl) fadeEnd else fadeStart
-            val fadeRight = if (rtl) fadeStart else fadeEnd
-            if (fadeLeft) {
-                drawRect(
-                    Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = fade),
-                    size = Size(fade, size.height),
-                    blendMode = BlendMode.DstIn,
-                )
-            }
-            if (fadeRight) {
-                drawRect(
-                    Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - fade, endX = size.width),
-                    topLeft = Offset(size.width - fade, 0f),
-                    size = Size(fade, size.height),
-                    blendMode = BlendMode.DstIn,
-                )
-            }
-        }
+
 @Composable
 private fun Bar(
     value: Int,
@@ -193,6 +177,8 @@ private fun Bar(
 }
 
 private val MIN_COLUMN = 30.dp
+/** Smallest matrix row that still reads well; a slightly taller matrix rises into the space above. */
+private val MIN_MATRIX_ROW = 18.dp
 private val FADE_WIDTH = 28.dp
 private const val BAR_AREA = 40f
 

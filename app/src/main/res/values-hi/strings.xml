@@ -87,4 +87,21 @@
     <string name="ach_full_set_desc">लगातार केवल अलग-अलग अंक: D4 या D6 के सभी फलक, D8–D20 पर 6 अलग</string>
     <string name="ach_respin_title">मन बदल गया</string>
     <string name="ach_respin_desc">पासा घूमते रहते ही उसे फिर से फेंकें</string>
+
+    <string name="caption_history">इतिहास</string>
+    <string name="history_title">फेंकों का इतिहास</string>
+    <string name="history_empty">अभी तक कोई फेंक नहीं</string>
+    <string name="hint_tap_any">फेंकने के लिए किसी भी पासे पर टैप करें</string>
+    <string name="caption_sets">सेट</string>
+    <string name="set_create">सेट बनाएँ</string>
+    <string name="dice_select">चुनें</string>
+    <string name="dice_count">पासे: %1$s / %2$s</string>
+    <string name="set_delete">हटाएँ</string>
+    <string name="cd_delete_set">सेट %1$s हटाएँ</string>
+    <string name="cd_fewer">कम %1$s</string>
+    <string name="cd_more">ज़्यादा %1$s</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$s रोल</item>
+        <item quantity="other">%1$s रोल</item>
+    </plurals>
 </resources>

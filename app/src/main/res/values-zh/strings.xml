@@ -84,4 +84,20 @@
     <string name="ach_full_set_desc">连续只出现不同的数字：D4 或 D6 的全部点数，D8–D20 为 6 个不同数字</string>
     <string name="ach_respin_title">改主意了</string>
     <string name="ach_respin_desc">在骰子仍在旋转时重新投掷</string>
+
+    <string name="caption_history">历史</string>
+    <string name="history_title">投掷历史</string>
+    <string name="history_empty">还没有投掷记录</string>
+    <string name="hint_tap_any">点击任意骰子投掷</string>
+    <string name="caption_sets">组合</string>
+    <string name="set_create">创建组合</string>
+    <string name="dice_select">选择</string>
+    <string name="dice_count">骰子：%1$s / %2$s</string>
+    <string name="set_delete">删除</string>
+    <string name="cd_delete_set">删除组合 %1$s</string>
+    <string name="cd_fewer">减少 %1$s</string>
+    <string name="cd_more">增加 %1$s</string>
+    <plurals name="history_count">
+        <item quantity="other">%1$s 次投掷</item>
+    </plurals>
 </resources>

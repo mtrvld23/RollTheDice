@@ -83,4 +83,20 @@
     <string name="ach_full_set_desc">連続してすべて違う数字：D4・D6 は全部の面、D8–D20 は 6 種類</string>
     <string name="ach_respin_title">気が変わった</string>
     <string name="ach_respin_desc">回転中のダイスを振り直す</string>
+
+    <string name="caption_history">履歴</string>
+    <string name="history_title">出目の履歴</string>
+    <string name="history_empty">まだ記録がありません</string>
+    <string name="hint_tap_any">どれかのサイコロをタップして振る</string>
+    <string name="caption_sets">セット</string>
+    <string name="set_create">セットを作成</string>
+    <string name="dice_select">選択</string>
+    <string name="dice_count">サイコロ: %1$s / %2$s</string>
+    <string name="set_delete">削除</string>
+    <string name="cd_delete_set">セット %1$s を削除</string>
+    <string name="cd_fewer">%1$s を減らす</string>
+    <string name="cd_more">%1$s を増やす</string>
+    <plurals name="history_count">
+        <item quantity="other">%1$s 回</item>
+    </plurals>
 </resources>

@@ -83,4 +83,20 @@
     <string name="ach_full_set_desc">연속으로 서로 다른 숫자만: D4·D6은 모든 면, D8–D20은 6개</string>
     <string name="ach_respin_title">마음이 바뀜</string>
     <string name="ach_respin_desc">주사위가 아직 돌고 있을 때 다시 굴리기</string>
+
+    <string name="caption_history">기록</string>
+    <string name="history_title">굴림 기록</string>
+    <string name="history_empty">아직 굴린 기록이 없습니다</string>
+    <string name="hint_tap_any">아무 주사위나 탭해서 굴리세요</string>
+    <string name="caption_sets">세트</string>
+    <string name="set_create">세트 만들기</string>
+    <string name="dice_select">선택</string>
+    <string name="dice_count">주사위: %1$s / %2$s</string>
+    <string name="set_delete">삭제</string>
+    <string name="cd_delete_set">세트 %1$s 삭제</string>
+    <string name="cd_fewer">%1$s 줄이기</string>
+    <string name="cd_more">%1$s 늘리기</string>
+    <plurals name="history_count">
+        <item quantity="other">%1$s회</item>
+    </plurals>
 </resources>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.items
@@ -70,8 +71,10 @@ fun AchievementsDialog(stats: DiceStats, theme: DiceTheme, onDismiss: () -> Unit
             fontSize = 13.sp,
         )
         Spacer(Modifier.height(16.dp))
+        val listState = rememberLazyListState()
         LazyColumn(
-            Modifier.heightIn(max = 460.dp),
+            Modifier.heightIn(max = 460.dp).fadingEdges(listState, vertical = true),
+            state = listState,
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             items(Achievements.all) { a -> AchievementRow(a, stats.events[a.event] ?: 0, theme) }
@@ -130,7 +133,8 @@ fun SettingsDialog(
 ) {
     var confirmReset by remember { mutableStateOf(false) }
     DialogCard(theme, onDismiss) {
-      Column(Modifier.verticalScroll(rememberScrollState())) {
+      val scroll = rememberScrollState()
+      Column(Modifier.fadingEdges(scroll, vertical = true).verticalScroll(scroll)) {
         Caption(stringResource(R.string.caption_theme), theme)
         Spacer(Modifier.height(12.dp))
         DiceThemes.byGroup.forEach { row ->

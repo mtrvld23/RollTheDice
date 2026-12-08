@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.rollthedice.engine.DiceSet
+import com.rollthedice.engine.DieRoll
 import com.rollthedice.engine.DieType
 import com.rollthedice.game.Achievements
 import com.rollthedice.game.EventDetector
@@ -15,6 +17,7 @@ import com.rollthedice.game.Rank
 import com.rollthedice.game.Ranks
 import com.rollthedice.game.Unlock
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "dice_stats")
@@ -43,7 +46,17 @@ data class Settings(
     val sound: Boolean = true,
     val vibration: Boolean = true,
     val die: DieType = DieType.D6,
-)
+    /** The selected set of several dice, or null when a single [die] is thrown. */
+    val activeSet: DiceSet? = null,
+    /** Saved sets, in creation order. */
+    val sets: List<DiceSet> = emptyList(),
+) {
+    /** The dice thrown now. */
+    val dice: List<DieType> get() = activeSet?.dice ?: listOf(die)
+
+    /** History key of the current selection. */
+    val historyKey: String get() = activeSet?.let { StatsRepository.setHistoryKey(it) } ?: StatsRepository.dieHistoryKey(die)
+}
 
 /** What was newly unlocked after a roll. */
 data class RollOutcome(val newRank: Rank?, val unlocks: List<Unlock>)
@@ -64,8 +77,55 @@ class StatsRepository(private val context: Context) {
             sound = (it[SOUND] ?: 1) == 1,
             vibration = (it[VIBRATION] ?: 1) == 1,
             die = DieType.byKey(it[DIE]),
+            activeSet = DiceSet.parse(it[ACTIVE_SET]),
+            sets = it.sets(),
         )
     }
+
+    private fun Preferences.sets(): List<DiceSet> =
+        (this[SETS] ?: "").split(';').mapNotNull { DiceSet.parse(it) }.distinct()
+
+    /**
+     * Records a throw of a set. Each die counts as one roll towards the rank, and the highest
+     * and lowest numbers count for the achievements; streak achievements need a single die.
+     */
+    suspend fun recordSetRoll(rolls: List<DieRoll>): RollOutcome {
+        var outcome = RollOutcome(null, emptyList())
+        context.dataStore.edit { p ->
+            val before = p.toStats(DieType.byKey(p[DIE]))
+            val events = before.events.toMutableMap()
+            for (r in rolls) {
+                if (r.value == r.die.sides) events[GameEvent.MAX_FACE] = (events[GameEvent.MAX_FACE] ?: 0) + 1
+                if (r.value == 1) events[GameEvent.MIN_FACE] = (events[GameEvent.MIN_FACE] ?: 0) + 1
+            }
+            for ((e, v) in events) if (v != before.events[e]) p[eventKey(e)] = v
+            p[SET_ROLLS] = (p[SET_ROLLS] ?: 0) + rolls.size
+            val oldRank = Ranks.forRolls(before.allTotal)
+            val newRank = Ranks.forRolls(before.allTotal + rolls.size)
+            outcome = RollOutcome(newRank.takeIf { it != oldRank }, Achievements.newUnlocks(before.events, events))
+        }
+        return outcome
+    }
+
+    /** Saves [set] (if it is new) and selects it. */
+    suspend fun selectSet(set: DiceSet) {
+        context.dataStore.edit { p ->
+            val list = p.sets()
+            if (set !in list) p[SETS] = (list + set).joinToString(";") { it.id }
+            p[ACTIVE_SET] = set.id
+        }
+    }
+
+    /** Deletes a saved set; if it was selected, the single die is selected again. */
+    suspend fun deleteSet(set: DiceSet) {
+        context.dataStore.edit { p ->
+            p[SETS] = p.sets().filter { it != set }.joinToString(";") { it.id }
+            if (DiceSet.parse(p[ACTIVE_SET]) == set) p.remove(ACTIVE_SET)
+        }
+    }
+
+    /** The last results of [die] kept for achievements (used to start its history file). */
+    suspend fun recentRolls(die: DieType): List<Int> = context.dataStore.data.first().history(die)
 
     suspend fun recordRoll(die: DieType, value: Int): RollOutcome {
         var outcome = RollOutcome(null, emptyList())
@@ -120,7 +180,7 @@ class StatsRepository(private val context: Context) {
     }
 
     suspend fun setDie(die: DieType) {
-        context.dataStore.edit { it[DIE] = die.key }
+        context.dataStore.edit { it[DIE] = die.key; it.remove(ACTIVE_SET) }
     }
 
     /** Resets stats of all dice, ranks and achievements; settings are kept. */
@@ -133,6 +193,7 @@ class StatsRepository(private val context: Context) {
                 for (v in 1..d.sides) p.remove(faceKey(d, v))
             }
             for (e in GameEvent.entries) p.remove(eventKey(e))
+            p.remove(SET_ROLLS)
         }
     }
 
@@ -153,21 +214,28 @@ class StatsRepository(private val context: Context) {
         faceCounts = (1..die.sides).map { this[faceKey(die, it)] ?: 0 },
         events = GameEvent.entries.associateWith { this[eventKey(it)] ?: 0 },
         history = history(die),
-        allTotal = DieType.entries.sumOf { this[totalKey(it)] ?: 0 },
+        allTotal = DieType.entries.sumOf { this[totalKey(it)] ?: 0 } + (this[SET_ROLLS] ?: 0),
     )
 
-    private companion object {
-        val LEGACY_HISTORY = stringPreferencesKey("history")
-        val THEME = stringPreferencesKey("theme")
-        val DIGITS = intPreferencesKey("digit_faces")
-        val SOUND = intPreferencesKey("sound")
-        val VIBRATION = intPreferencesKey("vibration")
-        val DIE = stringPreferencesKey("die")
+    companion object {
+        fun dieHistoryKey(die: DieType) = die.key
+        fun setHistoryKey(set: DiceSet) = "set_${set.id}"
 
-        fun prefix(d: DieType) = if (d == DieType.D6) "" else "${d.key}_"
-        fun totalKey(d: DieType) = intPreferencesKey("${prefix(d)}total")
-        fun faceKey(d: DieType, v: Int) = intPreferencesKey("${prefix(d)}face_$v")
-        fun histKey(d: DieType) = stringPreferencesKey("${prefix(d)}hist")
-        fun eventKey(e: GameEvent) = intPreferencesKey("event_${e.key}")
+        private val SETS = stringPreferencesKey("sets")
+        private val ACTIVE_SET = stringPreferencesKey("active_set")
+        /** Dice rolled as part of sets (they count towards the rank). */
+        private val SET_ROLLS = intPreferencesKey("set_rolls")
+        private val LEGACY_HISTORY = stringPreferencesKey("history")
+        private val THEME = stringPreferencesKey("theme")
+        private val DIGITS = intPreferencesKey("digit_faces")
+        private val SOUND = intPreferencesKey("sound")
+        private val VIBRATION = intPreferencesKey("vibration")
+        private val DIE = stringPreferencesKey("die")
+
+        private fun prefix(d: DieType) = if (d == DieType.D6) "" else "${d.key}_"
+        private fun totalKey(d: DieType) = intPreferencesKey("${prefix(d)}total")
+        private fun faceKey(d: DieType, v: Int) = intPreferencesKey("${prefix(d)}face_$v")
+        private fun histKey(d: DieType) = stringPreferencesKey("${prefix(d)}hist")
+        private fun eventKey(e: GameEvent) = intPreferencesKey("event_${e.key}")
     }
 }

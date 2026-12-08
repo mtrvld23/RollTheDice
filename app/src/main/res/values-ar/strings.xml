@@ -103,4 +103,25 @@
     <string name="ach_full_set_desc">أرقام مختلفة فقط على التوالي: كل أوجه D4 أو D6، و6 مختلفة على D8–D20</string>
     <string name="ach_respin_title">غيّرت رأيي</string>
     <string name="ach_respin_desc">أعد رمي النرد وهو لا يزال يدور</string>
+
+    <string name="caption_history">السجل</string>
+    <string name="history_title">سجل الرميات</string>
+    <string name="history_empty">لا توجد رميات بعد</string>
+    <string name="hint_tap_any">اضغط على أي نرد للرمي</string>
+    <string name="caption_sets">المجموعات</string>
+    <string name="set_create">إنشاء مجموعة</string>
+    <string name="dice_select">اختيار</string>
+    <string name="dice_count">النرد: %1$s / %2$s</string>
+    <string name="set_delete">حذف</string>
+    <string name="cd_delete_set">حذف المجموعة %1$s</string>
+    <string name="cd_fewer">تقليل %1$s</string>
+    <string name="cd_more">زيادة %1$s</string>
+    <plurals name="history_count">
+        <item quantity="zero">%1$s رمية</item>
+        <item quantity="one">%1$s رمية</item>
+        <item quantity="two">%1$s رمية</item>
+        <item quantity="few">%1$s رميات</item>
+        <item quantity="many">%1$s رمية</item>
+        <item quantity="other">%1$s رمية</item>
+    </plurals>
 </resources>

@@ -8,8 +8,8 @@ import android.os.Looper
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import com.rollthedice.audio.SoundManager
-import com.rollthedice.engine.DiceSimulation
-import com.rollthedice.engine.DieShapes
+import com.rollthedice.engine.DiceScene
+import com.rollthedice.engine.DieRoll
 import com.rollthedice.engine.DieType
 import javax.microedition.khronos.egl.EGL10
 import javax.microedition.khronos.egl.EGLConfig
@@ -18,20 +18,23 @@ import javax.microedition.khronos.egl.EGLDisplay
 /** Callbacks to the main thread. */
 interface DiceViewListener {
     fun onRollStarted(respin: Boolean)
-    fun onRollFinished(die: DieType, value: Int)
+    /** Results of all dice, in the order they were given to [DiceSurfaceView.setDice]. */
+    fun onRollFinished(results: List<DieRoll>)
 }
 
 @SuppressLint("ViewConstructor")
 class DiceSurfaceView(
     context: Context,
-    initialDie: DieType,
-    initialFace: Int,
+    initialDice: List<DieType>,
+    initialFaces: List<Int>?,
 ) : GLSurfaceView(context) {
 
     var listener: DiceViewListener? = null
 
     private val main = Handler(Looper.getMainLooper())
-    private val sim = DiceSimulation()
+    private val scene = DiceScene()
+    /** Main-thread time of the last haptic tap, to keep many dice from buzzing nonstop. */
+    @Volatile private var lastHapticMs = 0L
     private val renderer: DiceRenderer
 
     /** Sound is created when attached to a window and released when detached. */
@@ -47,38 +50,42 @@ class DiceSurfaceView(
         setEGLContextClientVersion(2)
         setEGLConfigChooser(MultisampleConfigChooser())
         preserveEGLContextOnPause = true
-        sim.listener = object : DiceSimulation.Listener {
+        scene.listener = object : DiceScene.Listener {
             override fun onImpact(strength: Float) {
                 sound?.playImpact(strength)
-                if (strength > 4f && hapticsEnabled) main.post { performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP) }
+                if (strength > 4f && hapticsEnabled) main.post {
+                    val now = android.os.SystemClock.uptimeMillis()
+                    if (now - lastHapticMs > HAPTIC_GAP_MS) {
+                        lastHapticMs = now
+                        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    }
+                }
             }
 
-            override fun onResult(value: Int) {
-                val die = sim.shape.type
+            override fun onFinished(results: List<DieRoll>) {
                 main.post {
                     if (hapticsEnabled) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                    listener?.onRollFinished(die, value)
+                    listener?.onRollFinished(results)
                 }
             }
         }
-        renderer = DiceRenderer(sim) { animating ->
+        renderer = DiceRenderer(scene) { animating ->
             renderMode = if (animating) RENDERMODE_CONTINUOUSLY else RENDERMODE_WHEN_DIRTY
         }
         renderer.frameStats = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        // The GL thread hasn't started yet, so the shape can be set right here.
-        renderer.setShape(DieShapes.get(initialDie), initialFace)
+        // The GL thread hasn't started yet, so the dice can be set right here.
+        renderer.setDice(initialDice, initialFaces)
         setRenderer(renderer)
         renderMode = RENDERMODE_WHEN_DIRTY
     }
 
-    private var currentDie = initialDie
+    private var currentDice = initialDice
 
-    /** Switch the die (from the main thread). The new one shows [face]. */
-    fun setDie(die: DieType, face: Int) {
-        if (die == currentDie) return
-        currentDie = die
-        val shape = DieShapes.get(die)
-        queueEvent { renderer.setShape(shape, face) }
+    /** Switch the dice (from the main thread). They rest showing [faces]. */
+    fun setDice(dice: List<DieType>, faces: List<Int>?) {
+        if (dice == currentDice) return
+        currentDice = dice
+        queueEvent { renderer.setDice(dice, faces) }
         requestRender()
     }
 
@@ -100,7 +107,7 @@ class DiceSurfaceView(
             val y = event.y
             queueEvent {
                 if (renderer.hitTest(x, y)) {
-                    val respin = sim.throwDice()
+                    val respin = scene.throwAll()
                     if (renderer.frameStats) android.util.Log.d("DiceFrames", "throw respin=$respin")
                     sound?.playThrow()
                     renderMode = RENDERMODE_CONTINUOUSLY
@@ -154,5 +161,9 @@ class DiceSurfaceView(
         companion object {
             private const val EGL_OPENGL_ES2_BIT = 4
         }
+    }
+
+    private companion object {
+        const val HAPTIC_GAP_MS = 70L
     }
 }

@@ -5,8 +5,9 @@ import android.opengl.GLES20
 import android.opengl.GLSurfaceView
 import android.opengl.GLUtils
 import android.opengl.Matrix
+import com.rollthedice.engine.DiceScene
 import com.rollthedice.engine.DiceSimulation
-import com.rollthedice.engine.DieShape
+import com.rollthedice.engine.DieShapes
 import com.rollthedice.engine.DieType
 import com.rollthedice.engine.Vec3
 import java.nio.ByteBuffer
@@ -33,21 +34,33 @@ data class DiceSceneColors(
  * and a soft shadow on an invisible floor. All physics runs on the GL thread.
  */
 class DiceRenderer(
-    private val sim: DiceSimulation,
+    private val scene: DiceScene,
     private val onAnimatingChanged: (Boolean) -> Unit,
 ) : GLSurfaceView.Renderer {
 
-    private var mesh: DieMesh = RoundedCubeMesh(DiceSimulation.HALF, DiceSimulation.RADIUS)
-    private var polyLabels: List<List<FaceLabel>> = emptyList()
+    /** Mesh, face labels and texture of one die type (shared by all dice of that type). */
+    private class DieGfx(val mesh: DieMesh, val labels: List<List<FaceLabel>>) {
+        var texture = 0
+        var dirty = true
+    }
+
+    private val gfx = HashMap<DieType, DieGfx>()
+    private fun gfxFor(type: DieType): DieGfx = gfx.getOrPut(type) {
+        if (type == DieType.D6) DieGfx(RoundedCubeMesh(DiceSimulation.HALF, DiceSimulation.RADIUS), emptyList())
+        else PolyMesh(DieShapes.get(type)).let { DieGfx(it, it.labels) }
+    }
+
+    /** Screen scale of the dice: smaller when several are thrown together. */
+    private var zoom = 1f
+    private var needsLayout = true
+    private var pendingFaces: List<Int>? = null
     private val quad = ByteBuffer.allocateDirect(4 * 2 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
         .apply { put(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)); position(0) }
 
     private var diceProgram = 0
     private var shadowProgram = 0
-    private var texture = 0
     private var colors: DiceSceneColors? = null
     private var digits = false
-    private var textureDirty = true
 
     private val proj = FloatArray(16)
     private val view = FloatArray(16)
@@ -69,24 +82,21 @@ class DiceRenderer(
 
     private val light = Vec3(-0.35f, 0.85f, 0.4f).normalized()
 
-    /** Switch the die. Call on the GL thread. */
-    fun setShape(shape: DieShape, face: Int) {
-        sim.setShape(shape, face)
-        if (shape.type == DieType.D6) {
-            mesh = RoundedCubeMesh(DiceSimulation.HALF, DiceSimulation.RADIUS)
-            polyLabels = emptyList()
-        } else {
-            val m = PolyMesh(shape)
-            mesh = m
-            polyLabels = m.labels
-        }
-        textureDirty = true
+    /** Replace the dice; each rests showing [faces]. Call on the GL thread. */
+    fun setDice(types: List<DieType>, faces: List<Int>?) {
+        types.distinct().forEach { gfxFor(it) }
+        zoom = DiceScene.zoomFor(types.size)
+        scene.setDice(types, faces)
+        pendingFaces = faces
+        // The floor area depends on the zoom, so the dice are laid out once the camera is set.
+        if (viewW > 1) { updateCamera(); scene.layout(faces); needsLayout = false } else needsLayout = true
         lastFrameNs = 0L
     }
 
     fun setColors(c: DiceSceneColors, digitFaces: Boolean) {
         if (c != colors || digitFaces != digits) {
-            colors = c; digits = digitFaces; textureDirty = true
+            colors = c; digits = digitFaces
+            gfx.values.forEach { it.dirty = true }
         }
     }
 
@@ -114,10 +124,8 @@ class DiceRenderer(
             sColor = GLES20.glGetUniformLocation(p, "uColor")
             sCorner = GLES20.glGetAttribLocation(p, "aCorner")
         }
-        val t = IntArray(1)
-        GLES20.glGenTextures(1, t, 0)
-        texture = t[0]
-        textureDirty = true
+        // A new EGL context: textures have to be created again.
+        gfx.values.forEach { it.texture = 0; it.dirty = true }
         GLES20.glEnable(GLES20.GL_DEPTH_TEST)
         GLES20.glEnable(GLES20.GL_CULL_FACE)
         GLES20.glCullFace(GLES20.GL_BACK)
@@ -127,6 +135,11 @@ class DiceRenderer(
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
         viewW = max(1, width); viewH = max(1, height)
         GLES20.glViewport(0, 0, viewW, viewH)
+        updateCamera()
+        if (needsLayout) { scene.layout(pendingFaces); needsLayout = false }
+    }
+
+    private fun updateCamera() {
         val aspect = viewW.toFloat() / viewH
         val fovY = 30f
         Matrix.perspectiveM(proj, 0, fovY, aspect, 0.5f, 60f)
@@ -135,7 +148,7 @@ class DiceRenderer(
         val tanY = tan(Math.toRadians(fovY / 2.0)).toFloat()
         val tanX = tanY * aspect
         val boundsX = 1.45f
-        val dist = max((boundsX + 1.0f) / tanX, 7.5f)
+        val dist = max((boundsX + 1.0f) / tanX, 7.5f) / zoom
         val elevation = Math.toRadians(58.0)
         val dir = Vec3(0f, sin(elevation).toFloat(), kotlin.math.cos(elevation).toFloat())
         val target = Vec3(0f, 0.3f, 0.15f)
@@ -163,7 +176,7 @@ class DiceRenderer(
             FloatArray(4) { r1[it] - BOTTOM_NDC * r3[it] },
             FloatArray(4) { r3[it] - r1[it] }, // top
         )
-        sim.walls = raw.map { p ->
+        scene.walls = raw.map { p ->
             val len = sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2])
             DiceSimulation.Plane(Vec3(p[0] / len, p[1] / len, p[2] / len), -p[3] / len + WALL_MARGIN)
         }
@@ -184,40 +197,45 @@ class DiceRenderer(
         }
         if (bx == Float.MAX_VALUE) bx = 1.45f
         if (bz == Float.MAX_VALUE) bz = 1.45f
-        sim.boundsX = bx.coerceIn(0.8f, 3.2f)
-        sim.boundsZ = bz.coerceIn(0.8f, 3.2f)
+        scene.boundsX = bx.coerceIn(0.8f, 8f)
+        scene.boundsZ = bz.coerceIn(0.8f, 8f)
     }
 
     override fun onDrawFrame(gl: GL10?) {
         val now = System.nanoTime()
         val dt = if (lastFrameNs == 0L) 0f else (now - lastFrameNs) / 1e9f
         lastFrameNs = now
-        sim.update(dt)
+        scene.update(dt)
         if (frameStats && animating) recordFrame(dt, now)
-        setAnimating(sim.isBusy)
+        setAnimating(scene.isBusy)
 
         val c = colors
-        if (c != null && textureDirty) uploadTexture(c)
+        if (c != null) for ((type, g) in gfx) if (g.dirty) uploadTexture(type, g, c)
         val bg = c?.background ?: 0xFF202020.toInt()
         GLES20.glClearColor(r(bg), g(bg), b(bg), 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
         if (c == null) return
 
-        drawShadow(c)
-        drawDice()
+        val bodies = scene.bodies
+        for (b in bodies) drawShadow(b, c)
+        for (b in bodies) drawDice(b)
     }
 
-    /** Whether a tap (in view pixels) hits the die. Call on the GL thread. */
+    /** Whether a tap (in view pixels) hits any die. Call on the GL thread. */
     fun hitTest(x: Float, y: Float): Boolean {
         val nx = 2f * x / viewW - 1f
         val ny = 1f - 2f * y / viewH
         val near = unproject(nx, ny, -1f)
         val far = unproject(nx, ny, 1f)
         val d = (far - near).normalized()
-        val toCenter = sim.position - near
-        val along = toCenter dot d
-        val closest = near + d * along
-        return (sim.position - closest).length() < sim.shape.boundRadius + HIT_MARGIN
+        // A smaller margin when the dice are crowded, so a tap between them hits the nearest one.
+        val margin = HIT_MARGIN * zoom
+        return scene.bodies.any { sim ->
+            val toCenter = sim.position - near
+            val along = toCenter dot d
+            val closest = near + d * along
+            (sim.position - closest).length() < sim.shape.boundRadius + margin
+        }
     }
 
     /** Frame stats in logcat (tag DiceFrames), debug builds only. */
@@ -267,10 +285,15 @@ class DiceRenderer(
         return Vec3(out[0] / out[3], out[1] / out[3], out[2] / out[3])
     }
 
-    private fun uploadTexture(c: DiceSceneColors) {
-        val bmp: Bitmap = if (sim.shape.type == DieType.D6) FaceAtlas.create(c.body, c.pip, digits)
-        else NumberAtlas.create(polyLabels, c.body, c.pip, sim.shape.sides)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texture)
+    private fun uploadTexture(type: DieType, g: DieGfx, c: DiceSceneColors) {
+        val bmp: Bitmap = if (type == DieType.D6) FaceAtlas.create(c.body, c.pip, digits)
+        else NumberAtlas.create(g.labels, c.body, c.pip, type.sides)
+        if (g.texture == 0) {
+            val t = IntArray(1)
+            GLES20.glGenTextures(1, t, 0)
+            g.texture = t[0]
+        }
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, g.texture)
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR_MIPMAP_LINEAR)
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
@@ -278,10 +301,10 @@ class DiceRenderer(
         GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
         GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D)
         bmp.recycle()
-        textureDirty = false
+        g.dirty = false
     }
 
-    private fun drawShadow(c: DiceSceneColors) {
+    private fun drawShadow(sim: DiceSimulation, c: DiceSceneColors) {
         sim.modelMatrix(model)
         val px = model[12]; val pz = model[14]
         val height = max(0f, model[13] - sim.shape.inRadius)
@@ -322,7 +345,9 @@ class DiceRenderer(
         GLES20.glDepthMask(true)
     }
 
-    private fun drawDice() {
+    private fun drawDice(sim: DiceSimulation) {
+        val g = gfx[sim.shape.type] ?: return
+        val mesh = g.mesh
         sim.modelMatrix(model)
         Matrix.multiplyMM(mvp, 0, viewProj, 0, model, 0)
 
@@ -332,7 +357,7 @@ class DiceRenderer(
         GLES20.glUniform3f(dLight, light.x, light.y, light.z)
         GLES20.glUniform3f(dEye, eye.x, eye.y, eye.z)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texture)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, g.texture)
         GLES20.glUniform1i(dTex, 0)
 
         val vb = mesh.vertices
