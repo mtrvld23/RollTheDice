@@ -153,8 +153,8 @@ private fun MainContent(stats: DiceStats, settings: Settings, history: List<List
                 theme = theme,
                 digitFaces = settings.digitFaces,
                 soundEnabled = settings.sound,
-                hapticsEnabled = settings.vibration,
                 onRollStarted = vm::onRollStarted,
+                onImpact = vm::onImpact,
                 onRollFinished = vm::onRollFinished,
                 modifier = Modifier.fillMaxSize(),
             )

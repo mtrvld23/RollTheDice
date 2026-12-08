@@ -13,8 +13,8 @@ android {
         applicationId = "com.rollthedice"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "2.0.0"
+        versionCode = 5
+        versionName = "2.0.1"
     }
 
     // The release signing key is read from keystore.properties in the project root (not in git).

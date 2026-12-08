@@ -90,8 +90,13 @@ class DiceViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun onImpact(strength: Float) {
+        haptics.impact(strength)
+    }
+
     fun onRollFinished(results: List<DieRoll>) {
         _rolling.value = false
+        haptics.land()
         val st = settings.value ?: return
         val set = st.activeSet
         // Ignore a throw that finished just as the selection changed.

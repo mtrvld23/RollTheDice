@@ -5,7 +5,6 @@ import android.content.Context
 import android.opengl.GLSurfaceView
 import android.os.Handler
 import android.os.Looper
-import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import com.rollthedice.audio.SoundManager
 import com.rollthedice.engine.DiceScene
@@ -18,6 +17,8 @@ import javax.microedition.khronos.egl.EGLDisplay
 /** Callbacks to the main thread. */
 interface DiceViewListener {
     fun onRollStarted(respin: Boolean)
+    /** A die hit the floor, a wall or another die; [strength] is the impact speed. */
+    fun onImpact(strength: Float) {}
     /** Results of all dice, in the order they were given to [DiceSurfaceView.setDice]. */
     fun onRollFinished(results: List<DieRoll>)
 }
@@ -33,8 +34,6 @@ class DiceSurfaceView(
 
     private val main = Handler(Looper.getMainLooper())
     private val scene = DiceScene()
-    /** Main-thread time of the last haptic tap, to keep many dice from buzzing nonstop. */
-    @Volatile private var lastHapticMs = 0L
     private val renderer: DiceRenderer
 
     /** Sound is created when attached to a window and released when detached. */
@@ -43,8 +42,6 @@ class DiceSurfaceView(
     var soundEnabled: Boolean = true
         set(value) { field = value; sound?.enabled = value }
 
-    /** Haptic taps on impacts and landing (the "Vibration" setting). */
-    @Volatile var hapticsEnabled: Boolean = true
 
     init {
         setEGLContextClientVersion(2)
@@ -53,20 +50,11 @@ class DiceSurfaceView(
         scene.listener = object : DiceScene.Listener {
             override fun onImpact(strength: Float) {
                 sound?.playImpact(strength)
-                if (strength > 4f && hapticsEnabled) main.post {
-                    val now = android.os.SystemClock.uptimeMillis()
-                    if (now - lastHapticMs > HAPTIC_GAP_MS) {
-                        lastHapticMs = now
-                        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                    }
-                }
+                main.post { listener?.onImpact(strength) }
             }
 
             override fun onFinished(results: List<DieRoll>) {
-                main.post {
-                    if (hapticsEnabled) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                    listener?.onRollFinished(results)
-                }
+                main.post { listener?.onRollFinished(results) }
             }
         }
         renderer = DiceRenderer(scene) { animating ->
@@ -163,7 +151,4 @@ class DiceSurfaceView(
         }
     }
 
-    private companion object {
-        const val HAPTIC_GAP_MS = 70L
-    }
 }

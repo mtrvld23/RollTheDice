@@ -25,12 +25,13 @@ fun DiceView(
     theme: DiceTheme,
     digitFaces: Boolean,
     soundEnabled: Boolean,
-    hapticsEnabled: Boolean,
     onRollStarted: (Boolean) -> Unit,
+    onImpact: (Float) -> Unit,
     onRollFinished: (List<DieRoll>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val started by rememberUpdatedState(onRollStarted)
+    val impact by rememberUpdatedState(onImpact)
     val finished by rememberUpdatedState(onRollFinished)
     var glView by remember { mutableStateOf<DiceSurfaceView?>(null) }
 
@@ -40,6 +41,7 @@ fun DiceView(
             DiceSurfaceView(ctx, dice, initialFaces).also { v ->
                 v.listener = object : DiceViewListener {
                     override fun onRollStarted(respin: Boolean) = started(respin)
+                    override fun onImpact(strength: Float) = impact(strength)
                     override fun onRollFinished(results: List<DieRoll>) = finished(results)
                 }
                 glView = v
@@ -48,7 +50,6 @@ fun DiceView(
         update = {
             it.setSceneColors(theme.sceneColors(), digitFaces)
             it.soundEnabled = soundEnabled
-            it.hapticsEnabled = hapticsEnabled
             it.setDice(dice, initialFaces)
         },
     )
