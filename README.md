@@ -6,8 +6,12 @@ A minimalist 3D dice roller for Android. Tap the die and watch it tumble, bounce
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/dark.png" width="270" alt="Roll The Dice in the dark Graphite theme"><br>Dark (Graphite)</td>
-    <td align="center"><img src="docs/screenshots/light.png" width="270" alt="Roll The Dice in the light Snow theme"><br>Light (Snow)</td>
+    <td align="center"><img src="docs/screenshots/dark.png" width="270" alt="A six-sided die with its statistics in the dark Black theme"><br>A die and its statistics (Black)</td>
+    <td align="center"><img src="docs/screenshots/moderate.png" width="270" alt="A set of two colored dice with its history in the mid-tone Denim theme"><br>A set with colored dice (Denim)</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/picker.png" width="270" alt="Choosing dice and saved sets in the light Denim theme"><br>Choosing dice and sets</td>
+    <td align="center"><img src="docs/screenshots/achievements.png" width="270" alt="The achievements list in the light Denim theme"><br>Achievements</td>
   </tr>
 </table>
 
