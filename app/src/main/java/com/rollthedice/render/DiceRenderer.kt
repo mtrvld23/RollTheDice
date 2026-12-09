@@ -16,6 +16,7 @@ import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
@@ -27,7 +28,38 @@ data class DiceSceneColors(
     val pip: Int,
     val shadow: Int,
     val shadowAlpha: Float,
+    /** A light theme: its warm to turquoise and light grey dice get white pips (see [pipColorFor]). */
+    val lightTheme: Boolean = false,
 )
+
+/**
+ * The pips or numbers on a die of [body] color: dark or light, whichever stands out more (equal at
+ * a luminance of about 0.18), in the die's own hue. On a [lightTheme] the dice from red to turquoise
+ * and the light greys get white ones (not white dice themselves).
+ */
+fun pipColorFor(body: Int, lightTheme: Boolean): Int {
+    fun ch(shift: Int) = ((body shr shift) and 0xFF) / 255f
+    val r = ch(16); val g = ch(8); val b = ch(0)
+    fun lin(v: Float): Float = if (v <= 0.04045f) v / 12.92f else Math.pow(((v + 0.055f) / 1.055f).toDouble(), 2.4).toFloat()
+    val lum = 0.2126f * lin(r) + 0.7152f * lin(g) + 0.0722f * lin(b)
+    val max = maxOf(r, g, b)
+    val d = max - minOf(r, g, b)
+    val grey = max == 0f || d / max < 0.12f
+    val hue = if (grey) 0f else when (max) {
+        r -> 60f * (((g - b) / d) % 6f)
+        g -> 60f * ((b - r) / d + 2f)
+        else -> 60f * ((r - g) / d + 4f)
+    }.let { if (it < 0f) it + 360f else it }
+    val warmToTurquoise = !grey && (hue <= 190f || hue >= 340f)
+    val whiteOnLight = lightTheme && lum < 0.85f && (warmToTurquoise || (grey && lum > 0.25f))
+    val (to, k) = when {
+        whiteOnLight -> 1f to 0.96f
+        lum > 0.18f -> 0f to 0.8f
+        else -> 1f to 0.88f
+    }
+    fun mix(v: Float) = ((v + (to - v) * k) * 255f).toInt().coerceIn(0, 255)
+    return (0xFF shl 24) or (mix(r) shl 16) or (mix(g) shl 8) or mix(b)
+}
 
 /**
  * OpenGL ES 2.0 renderer: a rounded die with lighting (diffuse + specular + sky/ground)
@@ -42,11 +74,17 @@ class DiceRenderer(
     private class DieGfx(val mesh: DieMesh, val labels: List<List<FaceLabel>>) {
         var texture = 0
         var dirty = true
+        /** Textures of dice of this type in a color of their own (a set's die colors), by body color. */
+        val tinted = HashMap<Int, Int>()
+        var tintsDirty = false
     }
+
+    /** Body colors of the dice on the table, in throw order (0: the theme's die color). */
+    private var tints: List<Int> = emptyList()
 
     private val gfx = HashMap<DieType, DieGfx>()
     private fun gfxFor(type: DieType): DieGfx = gfx.getOrPut(type) {
-        if (type == DieType.D6) DieGfx(RoundedCubeMesh(DiceSimulation.HALF, DiceSimulation.RADIUS), emptyList())
+        if (type == DieType.D6) DieGfx(RoundedCubeMesh(DiceSimulation.HALF, DiceSimulation.DRAWN_RADIUS), emptyList())
         else PolyMesh(DieShapes.get(type)).let { DieGfx(it, it.labels) }
     }
 
@@ -69,10 +107,27 @@ class DiceRenderer(
     private val model = FloatArray(16)
     private val mvp = FloatArray(16)
     private var eye = Vec3(0f, 8f, 7f)
+    /** The drawing area: the surface minus [topInset] pixels at the top, which the screen covers. */
     private var viewW = 1
     private var viewH = 1
+    private var surfaceW = 1
+    private var surfaceH = 1
+    /** Pixels at the top covered by the screen now (between two values while the area changes). */
+    private var topInset = 0f
 
-    private var dMVP = 0; private var dModel = 0; private var dLight = 0; private var dEye = 0; private var dTex = 0
+    /**
+     * A change of the dice on the table in place ([morph]): the camera moves from one zoom and area
+     * to the other in [MORPH_MS] while the dice glide, fall in and fade out.
+     */
+    private var morphing = false
+    private var morphStart = 0L
+    private var zoomFrom = 1f; private var zoomTo = 1f
+    private var insetFrom = 0f; private var insetTo = 0f
+    /** Dice taken off the table, fading out where they lie. */
+    private class Fade(val sim: DiceSimulation, val start: Long)
+    private val fading = ArrayList<Fade>()
+
+    private var dMVP = 0; private var dModel = 0; private var dLight = 0; private var dEye = 0; private var dTex = 0; private var dAlpha = 0
     private var dPos = 0; private var dNormal = 0; private var dUV = 0
     private var sVP = 0; private var sCenter = 0; private var sSize = 0; private var sRot = 0
     private var sSharp = 0; private var sColor = 0; private var sCorner = 0; private var sRound = 0
@@ -84,9 +139,22 @@ class DiceRenderer(
 
     /** Replace the dice; each rests showing [faces]. Call on the GL thread. */
     fun setDice(types: List<DieType>, faces: List<Int>?) {
+        // Free the meshes and textures of die types no longer on the table.
+        val iter = gfx.entries.iterator()
+        while (iter.hasNext()) {
+            val (type, g) = iter.next()
+            if (type in types) continue
+            if (g.texture != 0) GLES20.glDeleteTextures(1, intArrayOf(g.texture), 0)
+            g.tinted.values.forEach { GLES20.glDeleteTextures(1, intArrayOf(it), 0) }
+            iter.remove()
+        }
         types.distinct().forEach { gfxFor(it) }
         zoom = DiceScene.zoomFor(types.size)
+        zoomTo = zoom
+        morphing = false
+        fading.clear()
         scene.setDice(types, faces)
+        applyTints()
         pendingFaces = faces
         // The floor area depends on the zoom, so the dice are laid out once the camera is set.
         if (viewW > 1) { updateCamera(); scene.layout(faces); needsLayout = false } else needsLayout = true
@@ -96,8 +164,40 @@ class DiceRenderer(
     fun setColors(c: DiceSceneColors, digitFaces: Boolean) {
         if (c != colors || digitFaces != digits) {
             colors = c; digits = digitFaces
-            gfx.values.forEach { it.dirty = true }
+            gfx.values.forEach { it.dirty = true; it.tintsDirty = true }
         }
+    }
+
+    /** Body colors of the dice in throw order (0 or missing: the theme's die color). Call on the GL thread. */
+    fun setTints(list: List<Int>) {
+        if (list == tints) return
+        tints = list
+        applyTints()
+        gfxStale = true
+        setAnimating(true)
+    }
+
+    private fun applyTints() {
+        scene.bodies.forEachIndexed { i, b -> b.tint = tints.getOrElse(i) { 0 } }
+    }
+
+    /** Makes the textures of dice in a color of their own that are drawn now. */
+    private fun ensureTints(c: DiceSceneColors) {
+        for (g in gfx.values) if (g.tintsDirty) {
+            g.tinted.values.forEach { GLES20.glDeleteTextures(1, intArrayOf(it), 0) }
+            g.tinted.clear()
+            g.tintsDirty = false
+        }
+        fun need(sim: DiceSimulation) {
+            val tint = sim.tint
+            if (tint == 0) return
+            val g = gfx[sim.shape.type] ?: return
+            if (tint in g.tinted) return
+            g.tinted[tint] = makeTexture(sim.shape.type, g, tint, pipColorFor(tint, c.lightTheme), 0)
+        }
+        scene.bodies.forEach(::need)
+        scene.swept.forEach(::need)
+        fading.forEach { need(it.sim) }
     }
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
@@ -110,6 +210,7 @@ class DiceRenderer(
             dLight = GLES20.glGetUniformLocation(p, "uLight")
             dEye = GLES20.glGetUniformLocation(p, "uEye")
             dTex = GLES20.glGetUniformLocation(p, "uTex")
+            dAlpha = GLES20.glGetUniformLocation(p, "uAlpha")
             dPos = GLES20.glGetAttribLocation(p, "aPos")
             dNormal = GLES20.glGetAttribLocation(p, "aNormal")
             dUV = GLES20.glGetAttribLocation(p, "aUV")
@@ -125,7 +226,7 @@ class DiceRenderer(
             sCorner = GLES20.glGetAttribLocation(p, "aCorner")
         }
         // A new EGL context: textures have to be created again.
-        gfx.values.forEach { it.texture = 0; it.dirty = true }
+        gfx.values.forEach { it.texture = 0; it.dirty = true; it.tinted.clear() }
         GLES20.glEnable(GLES20.GL_DEPTH_TEST)
         GLES20.glEnable(GLES20.GL_CULL_FACE)
         GLES20.glCullFace(GLES20.GL_BACK)
@@ -133,13 +234,136 @@ class DiceRenderer(
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
-        viewW = max(1, width); viewH = max(1, height)
-        GLES20.glViewport(0, 0, viewW, viewH)
-        updateCamera()
-        if (needsLayout) { scene.layout(pendingFaces); needsLayout = false }
+        surfaceW = max(1, width); surfaceH = max(1, height)
+        applyViewport()
     }
 
-    private fun updateCamera() {
+    /** Pixels at the top of the surface covered by the screen; the dice stay below them. Call on the GL thread. */
+    fun setTopInset(px: Int) {
+        if (px.toFloat() == topInset && !morphing) return
+        topInset = px.toFloat()
+        insetTo = topInset
+        if (morphing) { morphing = false; zoom = zoomTo }
+        if (surfaceW > 1) applyViewport()
+    }
+
+    /**
+     * Changes the dice to [types] in place, the screen covering [inset] pixels at the top: the camera
+     * moves smoothly to the new zoom and area, dice that stay glide to their new places, new ones fall
+     * in from under the screen's block and dice taken away fade out. Resting dice then turn to show
+     * [faces] where given. With [sweep] the dice taken away are swept off to the left instead of fading.
+     * When only the area grows (the dice stay the same), the dice are left where they lie.
+     * Call on the GL thread.
+     */
+    fun morph(types: List<DieType>, inset: Int, faces: List<Int>?, sweep: Boolean = false, gather: Boolean = false) {
+        if (viewW <= 1 || needsLayout) {
+            // Nothing is drawn yet: just set the dice up.
+            topInset = inset.toFloat(); insetTo = topInset
+            if (types != scene.bodies.map { it.shape.type }) setDice(types, faces) else if (surfaceW > 1) applyViewport()
+            return
+        }
+        // A throw in flight finishes first.
+        if (scene.isThrowing) { deferred = Triple(types, inset, faces); deferredSweep = sweep; deferredGather = gather; return }
+        deferred = null
+        // Clearing the table keeps the zoom: the dice leaving it don't grow.
+        val targetZoom = if (types.isEmpty()) zoomTo else DiceScene.zoomFor(types.size)
+        val changed = gather || types != scene.bodies.map { it.shape.type } || inset.toFloat() != insetTo || targetZoom != zoomTo
+        if (changed) {
+            types.distinct().forEach { gfxFor(it) }
+            val now = System.nanoTime()
+            zoomFrom = zoom; insetFrom = topInset
+            zoomTo = targetZoom; insetTo = inset.toFloat()
+            // Walls and the floor area are those of the final view at once, so the dice find their places in it.
+            val sameDice = types == scene.bodies.map { it.shape.type }
+            val leftFrom = leftEdge()
+            camera(zoomTo, insetTo, walls = true)
+            // The same dice in a larger area (a choice confirmed, the panel folding away) stay put.
+            // Dice thrown about while being chosen ([gather]) are gathered in any case, so none is left
+            // outside the view as the camera comes closer.
+            if (gather || !(sameDice && insetTo <= insetFrom)) {
+                val removed = scene.morph(types, ::dropHeight)
+                applyTints()
+                if (sweep) scene.sweep(removed, min(leftFrom, leftEdge()) - SWEEP_MARGIN)
+                else removed.forEach { fading += Fade(it, now) }
+            }
+            camera(zoomFrom, insetFrom, walls = false)
+            morphStart = now
+            morphing = true
+            gfxStale = true
+            lastFrameNs = 0L
+        }
+        if (faces != null) scene.setFaces(faces)
+        setAnimating(true)
+    }
+
+    private var gfxStale = false
+    private var deferred: Triple<List<DieType>, Int, List<Int>?>? = null
+    private var deferredSweep = false
+    private var deferredGather = false
+
+    /** The leftmost x of the floor that the current view shows (its far, wider edge included). */
+    private fun leftEdge(): Float {
+        var left = -scene.boundsX
+        for (sy in floatArrayOf(-1f, 0f, 1f)) {
+            val near = unproject(-1f, sy, -1f)
+            val far = unproject(-1f, sy, 1f)
+            val dy = far.y - near.y
+            if (abs(dy) < 1e-5f) continue
+            val t = -near.y / dy
+            if (t <= 0f) continue
+            left = minOf(left, near.x + (far.x - near.x) * t)
+        }
+        return left
+    }
+
+    /** How high above (x, z) a die must start to be hidden above the top of the view. */
+    private fun dropHeight(x: Float, z: Float): Float {
+        val out = FloatArray(4)
+        var y = 1f
+        while (y < 30f) {
+            Matrix.multiplyMV(out, 0, viewProj, 0, floatArrayOf(x, y, z, 1f), 0)
+            if (out[3] > 0f && out[1] / out[3] > 1.25f) break
+            y += 0.25f
+        }
+        return y + 0.6f
+    }
+
+    /** Sets the camera for [zoom] and an area under [inset] pixels; [walls] moves the walls with it. */
+    private fun camera(zoom: Float, inset: Float, walls: Boolean) {
+        this.zoom = zoom
+        topInset = inset
+        viewW = surfaceW
+        viewH = max(1, surfaceH - inset.toInt())
+        updateCamera(walls)
+    }
+
+    /** One frame of a [morph]: the camera between the old and the new view. */
+    private fun stepMorph(now: Long) {
+        if (!morphing) return
+        val t = ((now - morphStart) / 1e6f / MORPH_MS).coerceIn(0f, 1f)
+        val e = ease(t)
+        if (t >= 1f) {
+            morphing = false
+            camera(zoomTo, insetTo, walls = true)
+        } else {
+            camera(zoomFrom + (zoomTo - zoomFrom) * e, insetFrom + (insetTo - insetFrom) * e, walls = false)
+        }
+    }
+
+    private fun applyViewport() {
+        val w = surfaceW
+        val h = max(1, surfaceH - topInset.toInt())
+        val changed = w != viewW || h != viewH
+        viewW = w; viewH = h
+        updateCamera()
+        when {
+            needsLayout -> { scene.layout(pendingFaces); needsLayout = false }
+            // The floor area changed: keep the resting dice inside it.
+            changed -> scene.relayout()
+        }
+    }
+
+    private fun updateCamera(walls: Boolean = true) {
         val aspect = viewW.toFloat() / viewH
         val fovY = 30f
         Matrix.perspectiveM(proj, 0, fovY, aspect, 0.5f, 60f)
@@ -157,7 +381,7 @@ class DiceRenderer(
         Matrix.multiplyMM(viewProj, 0, proj, 0, view, 0)
         Matrix.invertM(invViewProj, 0, viewProj, 0)
 
-        updateWalls()
+        if (walls) updateWalls()
     }
 
     /**
@@ -205,26 +429,95 @@ class DiceRenderer(
         val now = System.nanoTime()
         val dt = if (lastFrameNs == 0L) 0f else (now - lastFrameNs) / 1e9f
         lastFrameNs = now
+        stepMorph(now)
         scene.update(dt)
+        deferred?.let { (types, inset, faces) -> if (!scene.isThrowing) morph(types, inset, faces, deferredSweep, deferredGather) }
         if (frameStats && animating) recordFrame(dt, now)
-        setAnimating(scene.isBusy)
+        fading.removeAll { now - it.start > FADE_MS * 1_000_000L }
+        setAnimating(scene.isBusy || morphing || fading.isNotEmpty() || deferred != null)
+        if (gfxStale && !morphing && fading.isEmpty() && scene.swept.isEmpty()) { gfxStale = false; dropUnusedGfx() }
 
         val c = colors
-        if (c != null) for ((type, g) in gfx) if (g.dirty) uploadTexture(type, g, c)
+        if (c != null) {
+            for ((type, g) in gfx) if (g.dirty) uploadTexture(type, g, c)
+            ensureTints(c)
+        }
         val bg = c?.background ?: 0xFF202020.toInt()
         GLES20.glClearColor(r(bg), g(bg), b(bg), 1f)
+        // glClear fills the whole surface; the dice are drawn into the area below the inset.
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
+        GLES20.glViewport(0, 0, viewW, viewH)
         if (c == null) return
 
         val bodies = scene.bodies
-        for (b in bodies) drawShadow(b, c)
-        for (b in bodies) drawDice(b)
+        val swept = scene.swept
+        for (b in bodies) drawShadow(b, c, 1f)
+        for (b in swept) drawShadow(b, c, 1f)
+        for (f in fading) drawShadow(f.sim, c, fadeOf(f, now))
+        for (b in bodies) drawDice(b, 1f)
+        for (b in swept) drawDice(b, 1f)
+        if (fading.isNotEmpty()) {
+            GLES20.glEnable(GLES20.GL_BLEND)
+            GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+            for (f in fading) drawDice(f.sim, fadeOf(f, now))
+            GLES20.glDisable(GLES20.GL_BLEND)
+        }
+    }
+
+    private fun fadeOf(f: Fade, now: Long): Float {
+        val t = ((now - f.start) / 1e6f / FADE_MS).coerceIn(0f, 1f)
+        return 1f - t * t * (3f - 2f * t)
+    }
+
+    /** Frees the meshes and textures of die types no longer on the table. */
+    private fun dropUnusedGfx() {
+        val used = scene.bodies.mapTo(HashSet()) { it.shape.type }
+        val iter = gfx.entries.iterator()
+        while (iter.hasNext()) {
+            val (type, g) = iter.next()
+            if (type in used) {
+                // Colors no die of this type has any more.
+                val tintsUsed = scene.bodies.filter { it.shape.type == type }.mapTo(HashSet()) { it.tint }
+                val ti = g.tinted.entries.iterator()
+                while (ti.hasNext()) {
+                    val (tint, tex) = ti.next()
+                    if (tint !in tintsUsed) { GLES20.glDeleteTextures(1, intArrayOf(tex), 0); ti.remove() }
+                }
+                continue
+            }
+            if (g.texture != 0) GLES20.glDeleteTextures(1, intArrayOf(g.texture), 0)
+            g.tinted.values.forEach { GLES20.glDeleteTextures(1, intArrayOf(it), 0) }
+            iter.remove()
+        }
+    }
+
+    /** Matches the screen's own easing (fast out, slow in), so the area moves with the block above it. */
+    private fun ease(t: Float): Float {
+        // Cubic Bézier (0.4, 0, 0.2, 1): solve x(s) = t, return y(s).
+        var s = t
+        repeat(8) {
+            val x = bez(s, 0.4f, 0.2f) - t
+            val dx = bezD(s, 0.4f, 0.2f)
+            if (abs(dx) < 1e-5f) return@repeat
+            s = (s - x / dx).coerceIn(0f, 1f)
+        }
+        return bez(s, 0f, 1f)
+    }
+
+    private fun bez(s: Float, p1: Float, p2: Float): Float {
+        val u = 1f - s
+        return 3f * u * u * s * p1 + 3f * u * s * s * p2 + s * s * s
+    }
+
+    private fun bezD(s: Float, p1: Float, p2: Float): Float {
+        val u = 1f - s
+        return 3f * u * u * p1 + 6f * u * s * (p2 - p1) + 3f * s * s * (1f - p2)
     }
 
     /** Whether a tap (in view pixels) hits any die. Call on the GL thread. */
     fun hitTest(x: Float, y: Float): Boolean {
         val nx = 2f * x / viewW - 1f
-        val ny = 1f - 2f * y / viewH
+        val ny = 1f - 2f * (y - topInset.toInt()) / viewH
         val near = unproject(nx, ny, -1f)
         val far = unproject(nx, ny, 1f)
         val d = (far - near).normalized()
@@ -286,14 +579,23 @@ class DiceRenderer(
     }
 
     private fun uploadTexture(type: DieType, g: DieGfx, c: DiceSceneColors) {
-        val bmp: Bitmap = if (type == DieType.D6) FaceAtlas.create(c.body, c.pip, digits)
-        else NumberAtlas.create(g.labels, c.body, c.pip, type.sides)
-        if (g.texture == 0) {
+        g.texture = makeTexture(type, g, c.body, c.pip, g.texture)
+        g.dirty = false
+    }
+
+    private fun lin(v: Float): Float = if (v <= 0.04045f) v / 12.92f else Math.pow(((v + 0.055f) / 1.055f).toDouble(), 2.4).toFloat()
+
+    /** Draws the atlas of a [type] die in [body] and [pip] colors into [existing] (or a new texture). */
+    private fun makeTexture(type: DieType, g: DieGfx, body: Int, pip: Int, existing: Int): Int {
+        val bmp: Bitmap = if (type == DieType.D6) FaceAtlas.create(body, pip, digits)
+        else NumberAtlas.create(g.labels, body, pip, type.sides)
+        var tex = existing
+        if (tex == 0) {
             val t = IntArray(1)
             GLES20.glGenTextures(1, t, 0)
-            g.texture = t[0]
+            tex = t[0]
         }
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, g.texture)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex)
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR_MIPMAP_LINEAR)
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
@@ -301,17 +603,17 @@ class DiceRenderer(
         GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bmp, 0)
         GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D)
         bmp.recycle()
-        g.dirty = false
+        return tex
     }
 
-    private fun drawShadow(sim: DiceSimulation, c: DiceSceneColors) {
+    private fun drawShadow(sim: DiceSimulation, c: DiceSceneColors, fade: Float) {
         sim.modelMatrix(model)
         val px = model[12]; val pz = model[14]
         val height = max(0f, model[13] - sim.shape.inRadius)
         val k = (height / 2.2f).coerceIn(0f, 1f)
         val shapeK = sim.shape.boundRadius / BOUND_D6
-        val size = (0.95f + height * 0.4f) * shapeK
-        val alpha = c.shadowAlpha * (1f - 0.6f * k)
+        val size = (0.95f + height * 0.4f) * shapeK * (FADE_SCALE + (1f - FADE_SCALE) * fade)
+        val alpha = c.shadowAlpha * (1f - 0.6f * k) * fade
         // The shadow is slightly offset from the light and drifts with height.
         val sx = px - light.x / light.y * height * 0.5f
         val sz = pz - light.z / light.y * height * 0.5f
@@ -345,10 +647,16 @@ class DiceRenderer(
         GLES20.glDepthMask(true)
     }
 
-    private fun drawDice(sim: DiceSimulation) {
+    private fun drawDice(sim: DiceSimulation, fade: Float) {
         val g = gfx[sim.shape.type] ?: return
         val mesh = g.mesh
         sim.modelMatrix(model)
+        if (fade < 1f) {
+            // A die fading out also shrinks a little, staying on the floor.
+            val s = FADE_SCALE + (1f - FADE_SCALE) * fade
+            for (i in 0..10) if (i % 4 != 3) model[i] *= s
+            model[13] -= (1f - s) * sim.shape.inRadius
+        }
         Matrix.multiplyMM(mvp, 0, viewProj, 0, model, 0)
 
         GLES20.glUseProgram(diceProgram)
@@ -357,8 +665,10 @@ class DiceRenderer(
         GLES20.glUniform3f(dLight, light.x, light.y, light.z)
         GLES20.glUniform3f(dEye, eye.x, eye.y, eye.z)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, g.texture)
+        val tex = if (sim.tint != 0) g.tinted[sim.tint] ?: g.texture else g.texture
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex)
         GLES20.glUniform1i(dTex, 0)
+        GLES20.glUniform1f(dAlpha, fade)
 
         val vb = mesh.vertices
         vb.position(0)
@@ -382,6 +692,13 @@ class DiceRenderer(
 
     companion object {
         private const val HIT_MARGIN = 0.25f
+        /** Must match the screen's unfold of the block above the dice. */
+        private const val MORPH_MS = 420f
+        private const val FADE_MS = 320f
+/** Swept dice are gone once the palm is this far beyond the left edge of the view (world units). */
+private const val SWEEP_MARGIN = 1.2f
+        /** Size a die fading out shrinks to. */
+        private const val FADE_SCALE = 0.55f
         private val BOUND_D6 = sqrt(3f) * DiceSimulation.HALF
         private const val WALL_MARGIN = 0.05f
         private const val FLOOR_NDC = 0.7f
@@ -413,6 +730,7 @@ class DiceRenderer(
             uniform sampler2D uTex;
             uniform vec3 uLight;
             uniform vec3 uEye;
+            uniform float uAlpha;
             varying vec3 vN;
             varying vec3 vW;
             varying vec2 vUV;
@@ -426,7 +744,7 @@ class DiceRenderer(
                 vec3 h = normalize(uLight + v);
                 float spec = pow(max(dot(n, h), 0.0), 16.0) * 0.035;
                 float ao = mix(0.88, 1.0, clamp(vW.y * 1.6, 0.0, 1.0));
-                gl_FragColor = vec4(base * tone * ao + vec3(spec), 1.0);
+                gl_FragColor = vec4(base * tone * ao + vec3(spec), uAlpha);
             }
         """
         private const val SHADOW_VS = """

@@ -27,6 +27,11 @@ object Achievements {
         Achievement(GameEvent.OPPOSITES, listOf(10, 50, 100, 500)),
         Achievement(GameEvent.FULL_SET, listOf(1, 10, 50)),
         Achievement(GameEvent.RESPIN, listOf(10, 50, 100, 500)),
+        Achievement(GameEvent.SET_JACKPOT, listOf(1, 5, 10, 25)),
+        Achievement(GameEvent.SET_UNISON, listOf(1, 10, 50, 100)),
+        Achievement(GameEvent.SET_STRAIGHT, listOf(1, 10, 50)),
+        Achievement(GameEvent.SET_FULL_TABLE, listOf(10, 50, 100, 500)),
+        Achievement(GameEvent.SET_BIG_HAND, listOf(1, 10, 50)),
     )
 
     val totalTiers: Int = all.sumOf { it.tiers.size }

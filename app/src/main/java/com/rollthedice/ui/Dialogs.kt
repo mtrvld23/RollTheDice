@@ -1,6 +1,51 @@
 package com.rollthedice.ui
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.animation.Crossfade
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material.icons.rounded.ExpandMore
+import kotlin.math.PI
+import kotlin.math.sin
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.MobileOff
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +67,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +88,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.runtime.SideEffect
+import android.os.Build
+import android.view.WindowManager
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import com.rollthedice.data.DiceStats
 import com.rollthedice.game.Achievement
 import com.rollthedice.game.Achievements
@@ -47,18 +113,97 @@ import com.rollthedice.R
 
 @Composable
 internal fun DialogCard(theme: DiceTheme, onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    Dialog(onDismissRequest = onDismiss) {
+    // The dialog window fills the screen and the card is laid out inside it, so a card that grows or
+    // shrinks (an unfolding list) animates within one frame instead of resizing the window behind it.
+    // The window spans the whole display (edge to edge), so the card keeps clear of the system bars
+    // and the keyboard by the screen's own insets.
+    val bars = WindowInsets.systemBars.union(WindowInsets.ime).asPaddingValues()
+    // The card grows as it appears and shrinks back the same way as it goes (Back, a tap outside, or
+    // content asking for it through LocalDialogClose).
+    val appear = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    var closing by remember { mutableStateOf(false) }
+    val close: () -> Unit = {
+        if (!closing) {
+            closing = true
+            scope.launch {
+                // The appearance played backwards: same time, the easing mirrored in time.
+                appear.animateTo(0f, tween(DIALOG_FOLD_MS, easing = { x -> 1f - FastOutSlowInEasing.transform(1f - x) }))
+                onDismiss()
+            }
+        }
+    }
+    Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        // Let the window really span the display (the system would otherwise fit it between the bars
+        // while Compose lays it out for the whole display, pushing the card off the bottom).
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            // No scrim of its own behind the gesture bar: the screen's background shows through.
+            if (window != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+                @Suppress("DEPRECATION")
+                window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            }
+            // The keyboard comes and goes by the insets (animated with it), not by the system moving or
+            // cutting the window in one jump.
+            @Suppress("DEPRECATION")
+            window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            if (window != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                window.attributes = window.attributes.apply {
+                    fitInsetsTypes = 0
+                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                }
+            }
+        }
         LocalizedContent {
-            Column(
+            val outside = remember { MutableInteractionSource() }
+            // The card grows as it appears: it scales up evenly from a smaller size while fading in.
+            // It starts once the dialog window is on screen (it gets the focus then; at the latest after a
+            // short wait): the system may take a moment to show a new window, and the card must not have
+            // finished unfolding by then.
+            val windowInfo = LocalWindowInfo.current
+            LaunchedEffect(Unit) {
+                withTimeoutOrNull(DIALOG_FOCUS_WAIT_MS) { snapshotFlow { windowInfo.isWindowFocused }.first { it } }
+                if (!closing) appear.animateTo(1f, tween(DIALOG_UNFOLD_MS, easing = FastOutSlowInEasing))
+            }
+            Box(
                 Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(theme.surface)
-                    .padding(24.dp),
-            ) { content() }
+                    .fillMaxSize()
+                    .themeRevealHost()
+                    .keyboardAwayOnTapOutside()
+                    .clickable(outside, indication = null, onClick = close)
+                    .padding(bars),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    Modifier
+                        .padding(horizontal = 44.dp, vertical = 24.dp)
+                        .widthIn(max = 560.dp)
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            val p = appear.value
+                            alpha = (p * 1.6f).coerceAtMost(1f)
+                            val s = DIALOG_START_SCALE + (1f - DIALOG_START_SCALE) * p
+                            scaleX = s
+                            scaleY = s
+                        }
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(theme.surface)
+                        .pointerInput(Unit) { detectTapGestures { } }
+                        .padding(24.dp),
+                ) { CompositionLocalProvider(LocalDialogClose provides close) { content() } }
+            }
         }
     }
 }
+
+/** Closes the dialog around it with the card shrinking back (as it grew in). */
+internal val LocalDialogClose = staticCompositionLocalOf<() -> Unit> { {} }
+
+private const val DIALOG_UNFOLD_MS = 260
+internal const val DIALOG_FOLD_MS = DIALOG_UNFOLD_MS
+private const val DIALOG_START_SCALE = 0.8f
+private const val DIALOG_FOCUS_WAIT_MS = 1500L
 
 /** Modal list of achievements with progress to the next tier. */
 @Composable
@@ -71,13 +216,31 @@ fun AchievementsDialog(stats: DiceStats, theme: DiceTheme, onDismiss: () -> Unit
             fontSize = 13.sp,
         )
         Spacer(Modifier.height(16.dp))
+        AchievementsList(stats, theme, Modifier.heightIn(max = 460.dp))
+    }
+}
+
+/** The achievements with progress to their next tier; those of sets in a section of their own. */
+@Composable
+internal fun AchievementsList(stats: DiceStats, theme: DiceTheme, modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(0.dp)) {
+    run {
         val listState = rememberLazyListState()
         LazyColumn(
-            Modifier.heightIn(max = 460.dp).fadingEdges(listState, vertical = true),
+            modifier.fadingEdges(listState, vertical = true),
             state = listState,
+            contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            items(Achievements.all) { a -> AchievementRow(a, stats.events[a.event] ?: 0, theme) }
+            val (forSets, forDie) = Achievements.all.partition { it.event.forSets }
+            items(forDie) { a -> AchievementRow(a, stats.events[a.event] ?: 0, theme) }
+            // Throws of sets have their own section.
+            item {
+                Column {
+                    Spacer(Modifier.height(4.dp))
+                    Caption(stringResource(R.string.caption_sets), theme)
+                }
+            }
+            items(forSets) { a -> AchievementRow(a, stats.events[a.event] ?: 0, theme) }
         }
     }
 }
@@ -115,133 +278,335 @@ private fun AchievementRow(a: Achievement, count: Int, theme: DiceTheme) {
     }
 }
 
-/** Theme, face style, sound, vibration and stats reset. */
+/** The pages of Settings: the main one and the theme editor. */
+private sealed interface SettingsPage {
+    val depth: Int
+    data object Main : SettingsPage { override val depth = 0 }
+    /** A new theme in [group] ([id] null), or a held theme [id]: its name, colors and deleting it. */
+    data class Editor(val group: ThemeGroup, val id: String?) : SettingsPage { override val depth = 1 }
+}
+
+/**
+ * Theme, sound, vibration, and a block for deleting data (the D6 face style is chosen in the die
+ * picker). What is done with a theme (renaming, colors, a new one) opens as a page of the same
+ * window, sliding in over the main one, instead of another dialog on top.
+ */
 @Composable
 fun SettingsDialog(
     theme: DiceTheme,
-    digitFaces: Boolean,
-    /** Show the pips/numbers choice only for dice that can have pips (D6). */
-    showFaceStyle: Boolean,
-    onTheme: (String) -> Unit,
-    onDigitFaces: (Boolean) -> Unit,
+    themes: List<DiceTheme>,
+    lastThemes: Map<Int, List<String>>,
+    onTheme: (DiceTheme) -> Unit,
+    onSaveTheme: ThemeSaver,
+    onDeleteTheme: (id: String, next: String) -> Unit,
     sound: Boolean,
     onSound: (Boolean) -> Unit,
     vibration: Boolean,
     onVibration: (Boolean) -> Unit,
-    onReset: () -> Unit,
+    onDeleteData: (stats: Boolean, achievements: Boolean, sets: Boolean, themes: Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var confirmReset by remember { mutableStateOf(false) }
+    var delStats by remember { mutableStateOf(false) }
+    var delAchievements by remember { mutableStateOf(false) }
+    var delSets by remember { mutableStateOf(false) }
+    var delThemes by remember { mutableStateOf(false) }
+    var confirm by remember { mutableStateOf(false) }
+    var dataOpen by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf<SettingsPage>(SettingsPage.Main) }
+    var deleting by remember { mutableStateOf<DiceTheme?>(null) }
+    val picker = remember { ThemePickerState(theme.group) }
+    val mainScroll = rememberScrollState()
+    val reveal = LocalThemeReveal.current
+
+    fun back() {
+        page = SettingsPage.Main
+    }
     DialogCard(theme, onDismiss) {
-      val scroll = rememberScrollState()
-      Column(Modifier.fadingEdges(scroll, vertical = true).verticalScroll(scroll)) {
-        Caption(stringResource(R.string.caption_theme), theme)
-        Spacer(Modifier.height(12.dp))
-        DiceThemes.byGroup.forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                row.forEach { t -> ThemeSwatch(t, selected = t.id == theme.id, current = theme) { onTheme(t.id) } }
+      // Inside the dialog, so the system Back goes to the previous page like the arrow (outside, the
+      // dialog window takes it first and closes).
+      BackHandler(enabled = page != SettingsPage.Main) { back() }
+      AnimatedContent(
+        page,
+        transitionSpec = {
+            val dir = if (targetState.depth > initialState.depth) 1 else -1
+            (slideInHorizontally(tween(PAGE_MS, easing = FastOutSlowInEasing)) { it / 3 * dir } + fadeIn(tween(PAGE_MS))) togetherWith
+                (slideOutHorizontally(tween(PAGE_MS, easing = FastOutSlowInEasing)) { -it / 3 * dir } + fadeOut(tween(PAGE_MS / 2))) using
+                SizeTransform(clip = true) { _, _ -> tween(PAGE_MS, easing = FastOutSlowInEasing) }
+        },
+        label = "settingsPage",
+      ) { p ->
+        when (p) {
+          is SettingsPage.Editor -> {
+            val editing = p.id?.let { id -> themes.firstOrNull { it.id == id } }
+            val newName = stringResource(R.string.theme_custom, themes.count { it.isCustom } + 1)
+            ThemeEditorPage(
+                theme, p.group, editing,
+                startName = editing?.displayName() ?: "",
+                defaultName = editing?.defaultName() ?: newName,
+                onBack = ::back,
+                onDelete = editing?.takeIf { !it.isDefault }?.let { t -> { deleting = t } },
+            ) { bg, accent, die, name, from ->
+                reveal.revealTheme(from) {
+                    onSaveTheme(editing?.id, p.group, bg, accent, die, name)
+                    page = SettingsPage.Main
+                }
             }
+          }
+          SettingsPage.Main -> Column(Modifier.fadingEdges(mainScroll, vertical = true).verticalScroll(mainScroll)) {
+            Caption(stringResource(R.string.caption_theme), theme)
             Spacer(Modifier.height(12.dp))
-        }
-        Spacer(Modifier.height(8.dp))
-        // Only the D6 can have pips; the setting is hidden for other dice.
-        if (showFaceStyle) {
-            Caption(stringResource(R.string.caption_faces), theme)
-            Spacer(Modifier.height(10.dp))
-            Row(
+            ThemePicker(
+                theme, themes, lastThemes, picker, onTheme,
+                onAdd = { g -> page = SettingsPage.Editor(g, null) },
+                // Holding a theme opens all of it at once: name, colors, saving and deleting.
+                onHold = { t -> page = SettingsPage.Editor(t.group, t.id) },
+            )
+            Spacer(Modifier.height(20.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OnOffSetting(stringResource(R.string.caption_sound), sound, Icons.AutoMirrored.Rounded.VolumeUp, Icons.AutoMirrored.Rounded.VolumeOff, SwitchCue.PULSE, theme, Modifier.weight(1f), onSound)
+                OnOffSetting(stringResource(R.string.caption_vibration), vibration, Icons.Rounded.Vibration, Icons.Rounded.MobileOff, SwitchCue.SHAKE, theme, Modifier.weight(1f), onVibration)
+            }
+            Spacer(Modifier.height(24.dp))
+            // Deleting data is set apart in its own block, folded until its header is tapped: tick what to
+            // delete, then confirm.
+            val turn by animateFloatAsState(if (dataOpen) 180f else 0f, tween(DATA_FOLD_MS), label = "dataChevron")
+            Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(theme.textMuted.copy(alpha = 0.12f))
-                    .padding(4.dp),
+                    .clip(RoundedCornerShape(16.dp))
+                    .border(1.dp, theme.textMuted.copy(alpha = 0.2f), RoundedCornerShape(16.dp)),
             ) {
-                Segment(stringResource(R.string.faces_pips), !digitFaces, theme, Modifier.weight(1f)) { onDigitFaces(false) }
-                Segment(stringResource(R.string.faces_digits), digitFaces, theme, Modifier.weight(1f)) { onDigitFaces(true) }
-            }
-            Spacer(Modifier.height(20.dp))
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OnOffSetting(stringResource(R.string.caption_sound), sound, theme, Modifier.weight(1f), onSound)
-            OnOffSetting(stringResource(R.string.caption_vibration), vibration, theme, Modifier.weight(1f), onVibration)
-        }
-        Spacer(Modifier.height(24.dp))
-        val resetColor = if (confirmReset) theme.accent else theme.textMuted
-        Row(
-            Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .clickable {
-                    if (confirmReset) {
-                        onReset(); confirmReset = false; onDismiss()
-                    } else {
-                        confirmReset = true
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .toggleable(value = dataOpen, role = Role.Button, onValueChange = { dataOpen = it })
+                        .padding(horizontal = 14.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.weight(1f)) { Caption(stringResource(R.string.caption_data), theme) }
+                    Icon(
+                        Icons.Rounded.ExpandMore,
+                        contentDescription = null,
+                        tint = theme.textMuted,
+                        modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = turn },
+                    )
+                }
+                AnimatedVisibility(
+                    dataOpen,
+                    enter = expandVertically(tween(DATA_FOLD_MS)) + fadeIn(tween(DATA_FOLD_MS)),
+                    exit = shrinkVertically(tween(DATA_FOLD_MS)) + fadeOut(tween(DATA_FOLD_MS - 60)),
+                ) {
+                    Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp)) {
+                        CheckRow(stringResource(R.string.data_stats), stringResource(R.string.data_stats_hint), delStats, theme) { delStats = it }
+                        CheckRow(stringResource(R.string.data_achievements), stringResource(R.string.data_achievements_hint), delAchievements, theme) { delAchievements = it }
+                        CheckRow(stringResource(R.string.data_sets), stringResource(R.string.data_sets_hint), delSets, theme) { delSets = it }
+                        CheckRow(stringResource(R.string.data_themes), stringResource(R.string.data_themes_hint), delThemes, theme) { delThemes = it }
+                        Spacer(Modifier.height(10.dp))
+                        DangerButton(stringResource(R.string.data_delete), enabled = delStats || delAchievements || delSets || delThemes, theme) { confirm = true }
                     }
                 }
-                .padding(vertical = 6.dp, horizontal = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Rounded.Refresh, contentDescription = null, tint = resetColor, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(
-                stringResource(if (confirmReset) R.string.reset_confirm else R.string.reset_stats),
-                color = resetColor,
-                fontSize = 14.sp,
-            )
+            }
+          }
         }
       }
     }
+    deleting?.let { t ->
+        ConfirmDialog(
+            theme,
+            title = stringResource(R.string.theme_delete_title),
+            message = stringResource(R.string.theme_delete_message, t.displayName()),
+            action = stringResource(R.string.data_delete_action),
+            onConfirm = {
+                // A selected theme gives way to the one picked before it in its tone.
+                onDeleteTheme(t.id, DiceThemes.lastIn(t.group, themes, lastThemes, except = t.id).id)
+                deleting = null
+                page = SettingsPage.Main
+            },
+            onDismiss = { deleting = null },
+        )
+    }
+    if (confirm) {
+        val items = buildList {
+            if (delStats) add(stringResource(R.string.data_item_stats))
+            if (delAchievements) add(stringResource(R.string.data_item_achievements))
+            if (delSets) add(stringResource(R.string.data_item_sets))
+            if (delThemes) add(stringResource(R.string.data_item_themes))
+        }
+        ConfirmDialog(
+            theme,
+            title = stringResource(R.string.data_confirm_title),
+            message = stringResource(R.string.data_confirm_message, items.joinToString(stringResource(R.string.list_separator))),
+            action = stringResource(R.string.data_delete_action),
+            onConfirm = {
+                confirm = false
+                onDeleteData(delStats, delAchievements, delSets, delThemes)
+                onDismiss()
+            },
+            onDismiss = { confirm = false },
+        )
+    }
 }
 
-/** A caption and an On / Off switch. */
+private const val PAGE_MS = 300
+/** A checkbox with a title and a muted line explaining it; the whole row toggles it. */
 @Composable
-private fun OnOffSetting(caption: String, value: Boolean, theme: DiceTheme, modifier: Modifier, onChange: (Boolean) -> Unit) {
+private fun CheckRow(title: String, hint: String, checked: Boolean, theme: DiceTheme, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(22.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(if (checked) theme.accent else theme.surface.copy(alpha = 0f))
+                .border(1.5.dp, if (checked) theme.accent else theme.textMuted.copy(alpha = 0.6f), RoundedCornerShape(6.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (checked) Icon(Icons.Rounded.Check, contentDescription = null, tint = theme.surface, modifier = Modifier.size(16.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = theme.text, fontSize = 15.sp)
+            Text(hint, color = theme.textMuted, fontSize = 12.sp, lineHeight = 16.sp)
+        }
+    }
+}
+
+/** The delete button of the data block: outlined, with a bin; muted while nothing is ticked. */
+@Composable
+private fun DangerButton(text: String, enabled: Boolean, theme: DiceTheme, onClick: () -> Unit) {
+    val color = if (enabled) theme.text else theme.textMuted.copy(alpha = 0.5f)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .border(1.dp, if (enabled) theme.textMuted.copy(alpha = 0.5f) else theme.textMuted.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(vertical = 11.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Delete, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(text, color = color, fontSize = 15.sp)
+    }
+}
+/** Asks before a destructive [action]: a title, what will happen, then Cancel and the action. */
+@Composable
+internal fun ConfirmDialog(
+    theme: DiceTheme,
+    title: String,
+    message: String,
+    action: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    DialogCard(theme, onDismiss) {
+        Text(title, color = theme.text, fontSize = 22.sp, fontWeight = FontWeight.Light)
+        Spacer(Modifier.height(12.dp))
+        Text(message, color = theme.textMuted, fontSize = 14.sp, lineHeight = 20.sp)
+        Spacer(Modifier.height(24.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.weight(1f)) { OutlineButton(stringResource(R.string.cancel), theme, onDismiss) }
+            Box(Modifier.weight(1f)) { PrimaryButton(action, enabled = true, theme = theme, onClick = onConfirm) }
+        }
+    }
+}
+
+/**
+ * A caption and an on / off switch. On: an accent-tinted pill, the "on" icon and the knob at the
+ * end; off: a quiet outline, the crossed-out icon and the knob at the start. Everything slides and
+ * fades between the two.
+ */
+@Composable
+private fun OnOffSetting(
+    caption: String,
+    value: Boolean,
+    iconOn: ImageVector,
+    iconOff: ImageVector,
+    cue: SwitchCue,
+    theme: DiceTheme,
+    modifier: Modifier,
+    onChange: (Boolean) -> Unit,
+) {
+    // Switched on or off: the icon gives a short cue (a pulse for sound, a shake for vibration).
+    val cueAnim = remember { Animatable(0f) }
+    var seen by remember { mutableStateOf(value) }
+    LaunchedEffect(value) {
+        if (value != seen) {
+            cueAnim.snapTo(0f)
+            cueAnim.animateTo(1f, tween(CUE_MS, easing = LinearEasing))
+        }
+        seen = value
+    }
+    val spec = tween<Color>(SWITCH_MS)
+    val fill by animateColorAsState(if (value) theme.accent.copy(alpha = 0.16f) else theme.textMuted.copy(alpha = 0.06f), spec, label = "switchFill")
+    val edge by animateColorAsState(if (value) theme.accent.copy(alpha = 0.55f) else theme.textMuted.copy(alpha = 0.25f), spec, label = "switchEdge")
+    val track by animateColorAsState(if (value) theme.accent else theme.textMuted.copy(alpha = 0.3f), spec, label = "switchTrack")
+    val knob by animateColorAsState(if (value) theme.surface else theme.textMuted, spec, label = "switchKnob")
     Column(modifier) {
         Caption(caption, theme)
         Spacer(Modifier.height(10.dp))
         Row(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(theme.textMuted.copy(alpha = 0.12f))
-                .padding(4.dp),
+                .clip(RoundedCornerShape(14.dp))
+                .background(fill)
+                .border(1.dp, edge, RoundedCornerShape(14.dp))
+                .toggleable(value = value, role = Role.Switch, onValueChange = onChange)
+                .semantics { contentDescription = caption }
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Segment(stringResource(R.string.on), value, theme, Modifier.weight(1f)) { onChange(true) }
-            Segment(stringResource(R.string.off), !value, theme, Modifier.weight(1f)) { onChange(false) }
-        }
-    }
-}
-
-@Composable
-private fun ThemeSwatch(t: DiceTheme, selected: Boolean, current: DiceTheme, onClick: () -> Unit) {
-    Column(
-        Modifier
-            .width(76.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            Modifier
-                .size(52.dp)
-                .clip(CircleShape)
-                .background(t.background)
-                .border(if (selected) 2.dp else 1.dp, if (selected) current.accent else current.textMuted.copy(alpha = 0.3f), CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                Modifier.size(22.dp).clip(RoundedCornerShape(6.dp)).background(t.dieBody),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(Modifier.size(5.dp).clip(CircleShape).background(t.diePip))
+            Crossfade(value, animationSpec = tween(SWITCH_MS), label = "switchIcon") { on ->
+                Icon(
+                    if (on) iconOn else iconOff,
+                    contentDescription = null,
+                    tint = if (on) theme.text else theme.textMuted,
+                    modifier = Modifier.size(22.dp).graphicsLayer {
+                        val c = cueAnim.value
+                        if (c > 0f && c < 1f) {
+                            val wave = sin(c * PI.toFloat() * CUE_WAVES)
+                            val fade = 1f - c
+                            when (cue) {
+                                SwitchCue.PULSE -> { val s = 1f + 0.28f * sin(c * PI.toFloat()) * (0.7f + 0.3f * wave); scaleX = s; scaleY = s }
+                                SwitchCue.SHAKE -> { rotationZ = 14f * wave * fade; translationX = 2.dp.toPx() * wave * fade }
+                            }
+                        }
+                    },
+                )
             }
+            Spacer(Modifier.weight(1f))
+            // The knob flows across: its front edge goes first and the back one follows.
+            val density = LocalDensity.current
+            val (kl, kr) = liquidSpan(
+                with(density) { (if (value) 19.dp else 3.dp).toPx() },
+                with(density) { (if (value) 37.dp else 21.dp).toPx() },
+            )
+            Box(
+                Modifier.width(40.dp).height(24.dp).clip(CircleShape).background(track).drawBehind {
+                    val h = 18.dp.toPx()
+                    drawRoundRect(knob, Offset(kl, 3.dp.toPx()), Size(kr - kl, h), CornerRadius(h / 2))
+                },
+            )
         }
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(t.nameRes), color = if (selected) current.text else current.textMuted, fontSize = 12.sp)
     }
 }
 
+private const val SWITCH_MS = 220
+private const val CUE_MS = 420
+private const val CUE_WAVES = 6f
+private const val DATA_FOLD_MS = 240
+
+/** How a switch's icon answers being turned on. */
+internal enum class SwitchCue { PULSE, SHAKE }
 @Composable
-private fun Segment(label: String, selected: Boolean, theme: DiceTheme, modifier: Modifier, onClick: () -> Unit) {
+internal fun Segment(label: String, selected: Boolean, theme: DiceTheme, modifier: Modifier, onClick: () -> Unit) {
     Box(
         modifier
             .clip(RoundedCornerShape(9.dp))

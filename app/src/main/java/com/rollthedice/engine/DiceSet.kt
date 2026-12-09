@@ -5,9 +5,10 @@ data class DieRoll(val die: DieType, val value: Int)
 
 /**
  * A saved set of several dice (for example 2×D6 + D20): how many dice of each type.
- * The dice are always ordered by type (D4 first), so the same composition has one [id].
+ * The dice are always ordered by type (D4 first). Several sets can have the same dice (with other
+ * names and colors): [copy] tells them apart (0 for the first one, whose [id] is just the dice).
  */
-class DiceSet private constructor(private val counts: IntArray) {
+class DiceSet private constructor(private val counts: IntArray, val copy: Int = 0) {
 
     /** Number of dice of [type] in the set. */
     fun count(type: DieType): Int = counts[type.ordinal]
@@ -18,8 +19,17 @@ class DiceSet private constructor(private val counts: IntArray) {
     /** The dice in throw order. */
     val dice: List<DieType> = DieType.entries.flatMap { t -> List(counts[t.ordinal]) { t } }
 
-    /** Stable key for storage, e.g. "d6x2-d20x1". */
-    val id: String = DieType.entries.filter { counts[it.ordinal] > 0 }.joinToString("-") { "${it.key}x${counts[it.ordinal]}" }
+    /** The dice alone, e.g. "d6x2-d20x1": the same for every set of these dice. */
+    val diceKey: String = DieType.entries.filter { counts[it.ordinal] > 0 }.joinToString("-") { "${it.key}x${counts[it.ordinal]}" }
+
+    /** Stable key for storage, e.g. "d6x2-d20x1", or "d6x2-d20x1#1" for a second set of these dice. */
+    val id: String = if (copy == 0) diceKey else "$diceKey#$copy"
+
+    /** True if [other] has the same dice (whatever its name or colors). */
+    fun sameDice(other: DiceSet?): Boolean = other != null && other.counts.contentEquals(counts)
+
+    /** The set of these dice with copy number [n]. */
+    fun withCopy(n: Int): DiceSet = DiceSet(counts, n)
 
     /** Display name, e.g. "2×D6 + D20". */
     val label: String = DieType.entries.filter { counts[it.ordinal] > 0 }.joinToString(" + ") {
@@ -27,8 +37,8 @@ class DiceSet private constructor(private val counts: IntArray) {
         if (c == 1) it.label else "$c×${it.label}"
     }
 
-    override fun equals(other: Any?) = other is DiceSet && other.counts.contentEquals(counts)
-    override fun hashCode() = counts.contentHashCode()
+    override fun equals(other: Any?) = other is DiceSet && other.counts.contentEquals(counts) && other.copy == copy
+    override fun hashCode() = counts.contentHashCode() * 31 + copy
     override fun toString() = label
 
     companion object {
@@ -45,13 +55,16 @@ class DiceSet private constructor(private val counts: IntArray) {
         /** Parses an [id]; null if it is malformed. */
         fun parse(id: String?): DiceSet? {
             if (id.isNullOrBlank()) return null
+            val hash = id.indexOf('#')
+            val copy = if (hash < 0) 0 else id.substring(hash + 1).toIntOrNull()?.takeIf { it > 0 } ?: return null
+            val dice = if (hash < 0) id else id.substring(0, hash)
             val map = HashMap<DieType, Int>()
-            for (part in id.split('-')) {
+            for (part in dice.split('-')) {
                 val (key, count) = part.split('x').takeIf { it.size == 2 } ?: return null
                 val type = DieType.entries.firstOrNull { it.key == key } ?: return null
                 map[type] = count.toIntOrNull() ?: return null
             }
-            return of(map)
+            return of(map)?.withCopy(copy)
         }
     }
 }

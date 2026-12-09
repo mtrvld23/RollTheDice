@@ -45,6 +45,42 @@ class GameLogicTest {
     }
 
     @Test
+    fun detectsSetThrows() {
+        fun detect(values: List<Int>, sides: List<Int>) = SetEventDetector.detect(values, sides, 10)
+        // Jackpot: every die at its own maximum, mixed dice too.
+        assertTrue(GameEvent.SET_JACKPOT in detect(listOf(6, 20), listOf(6, 20)))
+        assertTrue(GameEvent.SET_JACKPOT !in detect(listOf(6, 19), listOf(6, 20)))
+        // Unison: the same number on every die, from two dice on.
+        assertTrue(GameEvent.SET_UNISON in detect(listOf(4, 4), listOf(6, 8)))
+        assertTrue(GameEvent.SET_UNISON !in detect(listOf(4, 5), listOf(6, 6)))
+        // Straight: three or more consecutive different numbers, in any order.
+        assertTrue(GameEvent.SET_STRAIGHT in detect(listOf(5, 3, 4), listOf(6, 6, 6)))
+        assertTrue(GameEvent.SET_STRAIGHT !in detect(listOf(3, 4), listOf(6, 6)))
+        assertTrue(GameEvent.SET_STRAIGHT !in detect(listOf(3, 4, 4), listOf(6, 6, 6)))
+        assertTrue(GameEvent.SET_STRAIGHT !in detect(listOf(2, 3, 5), listOf(6, 6, 6)))
+        // Full table: a throw of the largest set.
+        assertTrue(GameEvent.SET_FULL_TABLE in detect(List(10) { 1 }, List(10) { 6 }))
+        assertTrue(GameEvent.SET_FULL_TABLE !in detect(List(9) { 1 }, List(9) { 6 }))
+        // Big hand: a sum of 50 or more.
+        assertTrue(GameEvent.SET_BIG_HAND in detect(listOf(20, 20, 10), listOf(20, 20, 20)))
+        assertTrue(GameEvent.SET_BIG_HAND !in detect(listOf(20, 20, 9), listOf(20, 20, 20)))
+        // A single die is not a set throw.
+        assertTrue(detect(listOf(6), listOf(6)).isEmpty())
+    }
+
+    @Test
+    fun setAchievementsAreCountedInTotals() {
+        val forSets = Achievements.all.filter { it.event.forSets }
+        assertEquals(
+            listOf(GameEvent.SET_JACKPOT, GameEvent.SET_UNISON, GameEvent.SET_STRAIGHT, GameEvent.SET_FULL_TABLE, GameEvent.SET_BIG_HAND),
+            forSets.map { it.event },
+        )
+        assertEquals(18, forSets.sumOf { it.tiers.size })
+        assertEquals(Achievements.all.sumOf { it.tiers.size }, Achievements.totalTiers)
+        assertEquals(2, Achievements.unlockedTiers(mapOf(GameEvent.SET_JACKPOT to 5)))
+    }
+
+    @Test
     fun unlocksTiersOnRoundNumbers() {
         val six = Achievements.all.first { it.event == GameEvent.MAX_FACE }
         val unlocks = Achievements.newUnlocks(mapOf(GameEvent.MAX_FACE to 9), mapOf(GameEvent.MAX_FACE to 10))

@@ -17,7 +17,7 @@
         <item quantity="other">Tous les niveaux débloqués · %1$s fois</item>
     </plurals>
 
-    <string name="caption_theme">THÈME</string>
+    <string name="caption_theme">THÈMES</string>
     <string name="caption_faces">FACES</string>
     <string name="faces_pips">Points</string>
     <string name="faces_digits">Chiffres</string>
@@ -25,8 +25,6 @@
     <string name="caption_vibration">VIBRATION</string>
     <string name="on">Activé</string>
     <string name="off">Désactivé</string>
-    <string name="reset_stats">Réinitialiser les statistiques</string>
-    <string name="reset_confirm">Touchez encore pour tout réinitialiser</string>
 
     <string name="caption_die">DÉ</string>
     <string name="caption_language">LANGUE</string>
@@ -51,15 +49,6 @@
         <item quantity="other">Niveau %1$s · %2$s fois</item>
     </plurals>
 
-    <string name="theme_graphite">Graphite</string>
-    <string name="theme_midnight">Minuit</string>
-    <string name="theme_felt">Feutre</string>
-    <string name="theme_slate">Ardoise</string>
-    <string name="theme_lavender">Lavande</string>
-    <string name="theme_sand">Sable</string>
-    <string name="theme_snow">Neige</string>
-    <string name="theme_mint">Menthe</string>
-    <string name="theme_coral">Corail</string>
 
     <string name="rank_novice">Débutant</string>
     <string name="rank_amateur">Amateur</string>
@@ -100,8 +89,6 @@
     <string name="set_create">Créer un ensemble</string>
     <string name="dice_select">Choisir</string>
     <string name="dice_count">Dés : %1$s / %2$s</string>
-    <string name="set_delete">Supprimer</string>
-    <string name="cd_delete_set">Supprimer l’ensemble %1$s</string>
     <string name="cd_fewer">Moins de %1$s</string>
     <string name="cd_more">Plus de %1$s</string>
     <plurals name="history_count">
@@ -109,4 +96,102 @@
         <item quantity="many">%1$s lancers</item>
         <item quantity="other">%1$s lancers</item>
     </plurals>
+
+    <string name="ach_set_jackpot_title">Jackpot</string>
+    <string name="ach_set_jackpot_desc">Chaque dé d\'un lancer d\'ensemble montre son plus grand nombre</string>
+    <string name="ach_set_unison_title">Unisson</string>
+    <string name="ach_set_unison_desc">Tous les dés d\'un lancer d\'ensemble montrent le même nombre</string>
+    <string name="ach_set_straight_title">Suite</string>
+    <string name="ach_set_straight_desc">Trois dés ou plus montrent des nombres consécutifs, ex. 2‑3‑4</string>
+    <string name="ach_set_full_table_title">Table pleine</string>
+    <string name="ach_set_full_table_desc">Lancer un ensemble de 10 dés</string>
+    <string name="ach_set_big_hand_title">Grosse main</string>
+    <string name="ach_set_big_hand_desc">Les dés d\'un lancer totalisent 50 ou plus</string>
+    <string name="set_default_name">Nouvel ensemble</string>
+    <string name="set_rename_title">Renommer l\'ensemble</string>
+    <string name="cd_rename_set">Renommer l\'ensemble %1$s</string>
+    <string name="cd_check_set">Sélectionner l\'ensemble %1$s</string>
+    <string name="cancel">Annuler</string>
+    <string name="save">Enregistrer</string>
+    <string name="cd_history_clear">Effacer l\'historique</string>
+    <string name="history_clear_title">Effacer l\'historique ?</string>
+    <string name="history_clear_message">Tous les lancers de « %1$s » seront retirés de l\'historique. Les statistiques et les succès sont conservés.</string>
+    <string name="history_clear_action">Effacer</string>
+    <string name="cd_dice_reset">Réinitialiser la sélection des dés</string>
+    <string name="caption_data">DONNÉES</string>
+    <string name="data_stats">Statistiques</string>
+    <string name="data_stats_hint">Lancers, moyennes, rang et historique</string>
+    <string name="data_item_stats">statistiques, rang et historique des lancers</string>
+    <string name="data_achievements">Succès</string>
+    <string name="data_achievements_hint">Progression de tous les succès</string>
+    <string name="data_item_achievements">succès</string>
+    <string name="data_sets">Ensembles</string>
+    <string name="data_sets_hint">Ensembles enregistrés et leur historique</string>
+    <string name="data_item_sets">ensembles enregistrés</string>
+    <string name="data_delete">Supprimer la sélection</string>
+    <string name="data_confirm_title">Supprimer les données ?</string>
+    <string name="data_confirm_message">Sera supprimé : %1$s. Les réglages sont conservés. Cette action est irréversible.</string>
+    <string name="data_delete_action">Supprimer</string>
+    <string name="list_separator">", "</string>
+    <string name="cd_about">À propos</string>
+    <string name="about_tagline">Simulateur de dés en 3D</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_developer">Développeur</string>
+    <string name="about_source">Code source sur GitHub</string>
+    <string name="about_license">Logiciel libre sous licence GPL-3.0</string>
+    <string name="close">Fermer</string>
+    <string name="theme_group_dark">Sombres</string>
+    <string name="theme_group_mid">Modérées</string>
+    <string name="theme_group_light">Claires</string>
+    <string name="theme_custom">Perso %1$d</string>
+    <string name="theme_new_title">Nouveau thème</string>
+    <string name="theme_new_short">Nouveau</string>
+    <string name="theme_caption_background">FOND</string>
+    <string name="theme_caption_accent">ACCENT</string>
+    <string name="theme_caption_die">DÉ</string>
+    <string name="theme_add">Ajouter un thème</string>
+    <string name="theme_apply">Appliquer</string>
+    <string name="theme_delete_title">Supprimer le thème ?</string>
+    <string name="theme_delete_message">Le thème « %1$s » sera supprimé.</string>
+    <string name="theme_edit_colors">Modifier les couleurs</string>
+    <string name="theme_delete">Supprimer</string>
+    <string name="theme_edit_title">Réglages du thème</string>
+    <string name="theme_black">Noir</string>
+    <string name="theme_grey">Gris</string>
+    <string name="theme_white">Blanc</string>
+    <string name="theme_hint_tones">Appuyez longuement sur une teinte pour voir ses thèmes</string>
+    <string name="theme_hint_themes">Appuyez longuement sur un thème pour le modifier</string>
+    <string name="data_themes">Thèmes</string>
+    <string name="data_themes_hint">Vos thèmes et les modifications des thèmes intégrés</string>
+    <string name="data_item_themes">vos thèmes (l’ensemble standard revient)</string>
+    <string name="sets_delete_title">Supprimer les ensembles ?</string>
+    <string name="sets_delete_message">Les ensembles sélectionnés et leur historique seront supprimés.</string>
+    <string name="set_name_title">Nommer l’ensemble</string>
+    <string name="set_create_action">Créer</string>
+    <string name="set_edit_title">Modifier l’ensemble</string>
+    <string name="caption_dice_colors">COULEURS DES DÉS</string>
+    <string name="cd_theme_color">Couleur du thème</string>
+    <string name="cd_color">Couleur %1$d</string>
+    <string name="set_colors_reset">Réinitialiser les couleurs</string>
+    <string name="sets_hold_hint">Appuyez longuement pour sélectionner</string>
+    <string name="sets_select_all">Tout sélectionner</string>
+    <string name="sets_select_none">Tout désélectionner</string>
+    <string name="caption_distribution">RÉPARTITION</string>
+    <string name="theme_midnight">Minuit</string>
+    <string name="theme_sunset">Crépuscule</string>
+    <string name="theme_aurora">Aurore</string>
+    <string name="theme_denim">Denim</string>
+    <string name="theme_heather">Bruyère</string>
+    <string name="theme_lagoon">Lagon</string>
+    <string name="theme_mint">Menthe</string>
+    <string name="theme_peach">Pêche</string>
+    <string name="theme_lilac">Lilas</string>
+    <string name="history_collapse">Réduire</string>
+    <string name="cd_back">Retour</string>
+    <string name="theme_kind_mid">Thème intermédiaire</string>
+    <string name="theme_kind_light">Thème clair</string>
+    <string name="theme_hint_default">Thème de base non modifiable</string>
+    <string name="theme_kind_dark">Thème sombre</string>
+    <string name="sets_same_dice">Déjà : %1$d</string>
+    <string name="sets_current">Actuel</string>
 </resources>

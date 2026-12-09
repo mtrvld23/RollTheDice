@@ -14,6 +14,46 @@ enum class GameEvent(val key: String) {
     /** Two rolls in a row summing to N + 1 (opposite faces). */
     OPPOSITES("lucky_seven"),
     RESPIN("respin"),
+
+    // Set throws (several dice at once).
+    /** Every die of the throw shows its highest number. */
+    SET_JACKPOT("set_jackpot"),
+    /** Every die of the throw shows the same number. */
+    SET_UNISON("set_unison"),
+    /** Three or more dice show consecutive numbers, all different (e.g. 2‑3‑4‑5). */
+    SET_STRAIGHT("set_straight"),
+    /** A throw of the largest set ([com.rollthedice.engine.DiceSet.MAX_DICE] dice). */
+    SET_FULL_TABLE("set_full_table"),
+    /** The dice of one throw add up to [SetEventDetector.BIG_HAND_SUM] or more. */
+    SET_BIG_HAND("set_big_hand");
+
+    /** Counted from set throws (shown in their own section). */
+    val forSets: Boolean get() = key.startsWith("set_")
+}
+
+/** Events of one throw of a set. */
+object SetEventDetector {
+    /** The smallest sum of one throw that counts as a big hand. */
+    const val BIG_HAND_SUM = 50
+
+    /**
+     * @param values the result of each die.
+     * @param sides faces of each die, in the same order.
+     * @param maxDice dice in the largest possible set.
+     */
+    fun detect(values: List<Int>, sides: List<Int>, maxDice: Int): Set<GameEvent> {
+        val events = mutableSetOf<GameEvent>()
+        if (values.size < 2 || values.size != sides.size) return events
+        if (values.indices.all { values[it] == sides[it] }) events += GameEvent.SET_JACKPOT
+        if (values.toSet().size == 1) events += GameEvent.SET_UNISON
+        if (values.size >= 3) {
+            val sorted = values.sorted()
+            if (sorted.zipWithNext().all { (a, b) -> b == a + 1 }) events += GameEvent.SET_STRAIGHT
+        }
+        if (values.size >= maxDice) events += GameEvent.SET_FULL_TABLE
+        if (values.sum() >= BIG_HAND_SUM) events += GameEvent.SET_BIG_HAND
+        return events
+    }
 }
 
 object EventDetector {

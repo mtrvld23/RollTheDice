@@ -19,7 +19,7 @@
         <item quantity="other">Все уровни открыты · %1$s раза</item>
     </plurals>
 
-    <string name="caption_theme">ТЕМА</string>
+    <string name="caption_theme">ТЕМЫ</string>
     <string name="caption_faces">ГРАНИ</string>
     <string name="faces_pips">Точки</string>
     <string name="faces_digits">Цифры</string>
@@ -27,8 +27,6 @@
     <string name="caption_vibration">ВИБРАЦИЯ</string>
     <string name="on">Вкл</string>
     <string name="off">Выкл</string>
-    <string name="reset_stats">Сбросить статистику</string>
-    <string name="reset_confirm">Нажмите ещё раз, чтобы сбросить всё</string>
 
     <string name="caption_die">КУБИК</string>
     <string name="caption_language">ЯЗЫК</string>
@@ -55,15 +53,6 @@
         <item quantity="other">Уровень %1$s · %2$s раза</item>
     </plurals>
 
-    <string name="theme_graphite">Графит</string>
-    <string name="theme_midnight">Полночь</string>
-    <string name="theme_felt">Сукно</string>
-    <string name="theme_slate">Сланец</string>
-    <string name="theme_lavender">Лаванда</string>
-    <string name="theme_sand">Песок</string>
-    <string name="theme_snow">Снег</string>
-    <string name="theme_mint">Мята</string>
-    <string name="theme_coral">Коралл</string>
 
     <string name="rank_novice">Новичок</string>
     <string name="rank_amateur">Любитель</string>
@@ -104,8 +93,6 @@
     <string name="set_create">Создать сборку</string>
     <string name="dice_select">Выбрать</string>
     <string name="dice_count">Кубиков: %1$s / %2$s</string>
-    <string name="set_delete">Удалить</string>
-    <string name="cd_delete_set">Удалить сборку %1$s</string>
     <string name="cd_fewer">Меньше %1$s</string>
     <string name="cd_more">Больше %1$s</string>
     <plurals name="history_count">
@@ -114,4 +101,102 @@
         <item quantity="many">%1$s бросков</item>
         <item quantity="other">%1$s броска</item>
     </plurals>
+
+    <string name="ach_set_jackpot_title">Джекпот</string>
+    <string name="ach_set_jackpot_desc">Все кубики сборки показали наибольшее число</string>
+    <string name="ach_set_unison_title">Унисон</string>
+    <string name="ach_set_unison_desc">Все кубики сборки показали одно и то же число</string>
+    <string name="ach_set_straight_title">Стрит</string>
+    <string name="ach_set_straight_desc">Три и более кубика показали числа подряд, например 2‑3‑4</string>
+    <string name="ach_set_full_table_title">Полный стол</string>
+    <string name="ach_set_full_table_desc">Бросить сборку из 10 кубиков</string>
+    <string name="ach_set_big_hand_title">Крупная рука</string>
+    <string name="ach_set_big_hand_desc">Сумма одного броска — 50 или больше</string>
+    <string name="set_default_name">Новая сборка</string>
+    <string name="set_rename_title">Переименовать сборку</string>
+    <string name="cd_rename_set">Переименовать сборку %1$s</string>
+    <string name="cd_check_set">Выбрать сборку %1$s</string>
+    <string name="cancel">Отмена</string>
+    <string name="save">Сохранить</string>
+    <string name="cd_history_clear">Очистить историю</string>
+    <string name="history_clear_title">Очистить историю?</string>
+    <string name="history_clear_message">Все броски «%1$s» будут удалены из истории. Статистика и достижения сохранятся.</string>
+    <string name="history_clear_action">Очистить</string>
+    <string name="cd_dice_reset">Сбросить выбор кубиков</string>
+    <string name="caption_data">ДАННЫЕ</string>
+    <string name="data_stats">Статистика</string>
+    <string name="data_stats_hint">Броски, средние, звание и история бросков</string>
+    <string name="data_item_stats">статистика, звание и история бросков</string>
+    <string name="data_achievements">Достижения</string>
+    <string name="data_achievements_hint">Прогресс всех достижений</string>
+    <string name="data_item_achievements">достижения</string>
+    <string name="data_sets">Сборки</string>
+    <string name="data_sets_hint">Сохранённые сборки и их история</string>
+    <string name="data_item_sets">сохранённые сборки</string>
+    <string name="data_delete">Удалить выбранное</string>
+    <string name="data_confirm_title">Удалить данные?</string>
+    <string name="data_confirm_message">Будет удалено: %1$s. Настройки останутся. Это действие нельзя отменить.</string>
+    <string name="data_delete_action">Удалить</string>
+    <string name="list_separator">", "</string>
+    <string name="cd_about">О приложении</string>
+    <string name="about_tagline">3D-симулятор игральных кубиков</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_developer">Разработчик</string>
+    <string name="about_source">Исходный код на GitHub</string>
+    <string name="about_license">Свободное ПО под лицензией GPL-3.0</string>
+    <string name="close">Закрыть</string>
+    <string name="theme_group_dark">Тёмные</string>
+    <string name="theme_group_mid">Умеренные</string>
+    <string name="theme_group_light">Светлые</string>
+    <string name="theme_custom">Своя %1$d</string>
+    <string name="theme_new_title">Новая тема</string>
+    <string name="theme_new_short">Новая</string>
+    <string name="theme_caption_background">ФОН</string>
+    <string name="theme_caption_accent">АКЦЕНТ</string>
+    <string name="theme_caption_die">КУБИК</string>
+    <string name="theme_add">Добавить тему</string>
+    <string name="theme_apply">Применить</string>
+    <string name="theme_delete_title">Удалить тему?</string>
+    <string name="theme_delete_message">Тема «%1$s» будет удалена.</string>
+    <string name="theme_edit_colors">Изменить цвета</string>
+    <string name="theme_delete">Удалить</string>
+    <string name="theme_edit_title">Настройки темы</string>
+    <string name="theme_black">Чёрная</string>
+    <string name="theme_grey">Серая</string>
+    <string name="theme_white">Белая</string>
+    <string name="theme_hint_tones">Удерживайте тон, чтобы открыть его темы</string>
+    <string name="theme_hint_themes">Удерживайте палец на теме, чтобы изменить</string>
+    <string name="data_themes">Темы</string>
+    <string name="data_themes_hint">Ваши темы и изменения встроенных</string>
+    <string name="data_item_themes">ваши темы (вернётся стандартный набор)</string>
+    <string name="sets_delete_title">Удалить сборки?</string>
+    <string name="sets_delete_message">Выбранные сборки и их история будут удалены.</string>
+    <string name="set_name_title">Название сборки</string>
+    <string name="set_create_action">Создать</string>
+    <string name="set_edit_title">Изменить сборку</string>
+    <string name="caption_dice_colors">ЦВЕТА КУБИКОВ</string>
+    <string name="cd_theme_color">Цвет темы</string>
+    <string name="cd_color">Цвет %1$d</string>
+    <string name="set_colors_reset">Сбросить цвета</string>
+    <string name="sets_hold_hint">Удерживайте сборку для выбора</string>
+    <string name="sets_select_all">Выбрать все</string>
+    <string name="sets_select_none">Снять выделение</string>
+    <string name="caption_distribution">РАЗБРОС</string>
+    <string name="theme_midnight">Полночь</string>
+    <string name="theme_sunset">Закат</string>
+    <string name="theme_aurora">Сияние</string>
+    <string name="theme_denim">Деним</string>
+    <string name="theme_heather">Вереск</string>
+    <string name="theme_lagoon">Лагуна</string>
+    <string name="theme_mint">Мята</string>
+    <string name="theme_peach">Персик</string>
+    <string name="theme_lilac">Сирень</string>
+    <string name="history_collapse">Свернуть</string>
+    <string name="cd_back">Назад</string>
+    <string name="theme_kind_mid">Умеренная тема</string>
+    <string name="theme_kind_light">Светлая тема</string>
+    <string name="theme_hint_default">Базовую тему не изменить</string>
+    <string name="theme_kind_dark">Тёмная тема</string>
+    <string name="sets_same_dice">Уже есть: %1$d</string>
+    <string name="sets_current">Текущая</string>
 </resources>

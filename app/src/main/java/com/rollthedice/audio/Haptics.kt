@@ -11,7 +11,7 @@ import android.os.VibratorManager
 
 /**
  * Haptic feedback of the dice: a click on a throw, taps on strong impacts, a click on landing
- * and a soft double pulse on a new achievement or rank.
+ * and a soft double pulse on a new achievement or rank; a light tick when an element is held.
  *
  * All of it goes through the [Vibrator] with game (media) usage. View.performHapticFeedback and
  * the predefined tick/click effects without attributes count as touch feedback, and the system
@@ -27,13 +27,18 @@ class Haptics internal constructor(
 ) {
     constructor(context: Context) : this(PlatformOutput(context), SystemClock::uptimeMillis)
 
-    enum class Kind { THROW, IMPACT, LAND, CELEBRATE }
+    enum class Kind { THROW, IMPACT, LAND, CELEBRATE, HOLD, REFUSE }
 
     /** Plays one effect. */
     interface Output {
         val hasVibrator: Boolean
         fun play(kind: Kind, strength: Float = 0f)
+        /** Stops a vibration of this app that is still playing. */
+        fun cancel() {}
     }
+
+    /** The app went to the background or closed: stop any vibration still playing. */
+    fun cancel() = output.cancel()
 
     /** The "Vibration" switch in Settings. */
     @Volatile var enabled: Boolean = true
@@ -65,11 +70,23 @@ class Haptics internal constructor(
         if (available) output.play(Kind.CELEBRATE)
     }
 
+    /** A light tick when an element is held (long-pressed) in the interface. */
+    fun hold() {
+        if (available) output.play(Kind.HOLD)
+    }
+
+    /** Something can't be done (no room for another die): a short double buzz. */
+    fun refuse() {
+        if (available) output.play(Kind.REFUSE)
+    }
+
     internal companion object {
         /** Weaker hits only make a sound. */
         const val MIN_IMPACT = 4f
         /** Hits closer than this are merged, so many dice don't buzz nonstop. */
         const val IMPACT_GAP_MS = 70L
+        /** Hits at least this fast get a full click, weaker ones a tick. */
+        const val STRONG_IMPACT = 8f
     }
 
     private class PlatformOutput(context: Context) : Output {
@@ -85,21 +102,34 @@ class Haptics internal constructor(
 
         private val amplitude: Boolean by lazy { vibrator?.hasAmplitudeControl() == true }
 
-        private val throwEffect: VibrationEffect by lazy { click(18, 140) }
-        private val landEffect: VibrationEffect by lazy { click(22, 170) }
+        // The phone's own click effects where it has them (Android 10+): tuned to its motor, they are
+        // felt clearly, while very short raw pulses at partial strength can be lost on real motors.
+        private val throwEffect: VibrationEffect by lazy { predefined(VibrationEffect.EFFECT_CLICK) ?: click(30, 200) }
+        private val landEffect: VibrationEffect by lazy { predefined(VibrationEffect.EFFECT_HEAVY_CLICK) ?: click(40, 255) }
+        private val strongImpact: VibrationEffect by lazy { predefined(VibrationEffect.EFFECT_CLICK) ?: click(25, 220) }
+        private val lightImpact: VibrationEffect by lazy { predefined(VibrationEffect.EFFECT_TICK) ?: click(20, 150) }
+        private val holdEffect: VibrationEffect by lazy { predefined(VibrationEffect.EFFECT_TICK) ?: click(15, 120) }
         private val celebrateEffect: VibrationEffect by lazy {
             if (amplitude) {
                 // pause, pulse, pause, stronger pulse
-                VibrationEffect.createWaveform(longArrayOf(0, 28, 70, 42), intArrayOf(0, 150, 0, 230), -1)
+                VibrationEffect.createWaveform(longArrayOf(0, 40, 80, 60), intArrayOf(0, 190, 0, 255), -1)
             } else {
-                VibrationEffect.createWaveform(longArrayOf(0, 25, 70, 35), -1)
+                VibrationEffect.createWaveform(longArrayOf(0, 35, 80, 50), -1)
             }
         }
+
+        private val refuseEffect: VibrationEffect by lazy {
+            if (amplitude) VibrationEffect.createWaveform(longArrayOf(0, 35, 70, 35), intArrayOf(0, 230, 0, 230), -1)
+            else VibrationEffect.createWaveform(longArrayOf(0, 30, 70, 30), -1)
+        }
+
+        private fun predefined(id: Int): VibrationEffect? =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) VibrationEffect.createPredefined(id) else null
 
         /** A short pulse; without amplitude control the strength comes from the length alone. */
         private fun click(ms: Long, amp: Int): VibrationEffect =
             if (amplitude) VibrationEffect.createOneShot(ms, amp)
-            else VibrationEffect.createOneShot((ms * 2 / 3).coerceAtLeast(10), VibrationEffect.DEFAULT_AMPLITUDE)
+            else VibrationEffect.createOneShot((ms * 3 / 4).coerceAtLeast(15), VibrationEffect.DEFAULT_AMPLITUDE)
 
         override fun play(kind: Kind, strength: Float) {
             val v = vibrator ?: return
@@ -107,8 +137,9 @@ class Haptics internal constructor(
                 Kind.THROW -> throwEffect
                 Kind.LAND -> landEffect
                 Kind.CELEBRATE -> celebrateEffect
-                // 4..12 speed → amplitude 70..200
-                Kind.IMPACT -> click(12, (70 + (strength - MIN_IMPACT) / 8f * 130).toInt().coerceIn(70, 200))
+                Kind.HOLD -> holdEffect
+                Kind.REFUSE -> refuseEffect
+                Kind.IMPACT -> if (strength >= STRONG_IMPACT) strongImpact else lightImpact
             }
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -119,6 +150,13 @@ class Haptics internal constructor(
                 }
             } catch (_: RuntimeException) {
                 // A vendor service refusing a vibration must not crash a throw.
+            }
+        }
+
+        override fun cancel() {
+            try {
+                vibrator?.cancel()
+            } catch (_: RuntimeException) {
             }
         }
 

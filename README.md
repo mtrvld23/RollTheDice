@@ -18,8 +18,10 @@ A minimalist 3D dice roller for Android. Tap the die and watch it tumble, bounce
 - **Statistics for each die:** number of rolls, average result and how often each number comes up
 - **Roll history:** the last rolls in a small matrix next to the statistics; tap it to see the full history
 - **Dice sets:** roll up to 10 dice at once, mixing any types; save your sets, see the total of every throw and each set's own history
+- **Your own colors:** give every die in a set a color of its own, and rename or change your sets at any time
+- **Try before you choose:** throw the dice while picking them, without it counting in your statistics
 - **Ranks and achievements:** level up as you roll and unlock achievements on any die, with confetti and a gentle vibration
-- **9 themes:** three dark, three mid-tone and three light
+- **12 themes and your own:** dark, mid-tone and light themes, plus themes you create from your favorite colors
 - **Pips or numbers** on the classic six-sided die
 - **Sound and vibration** that you can switch off in Settings
 

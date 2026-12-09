@@ -15,6 +15,9 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.withFrameNanos
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.PI
@@ -34,18 +37,27 @@ fun ConfettiOverlay(bursts: Flow<Unit>, theme: DiceTheme, modifier: Modifier = M
     var frameNanos by remember { mutableLongStateOf(0L) }
     val palette = remember(theme.id) { confettiPalette(theme) }
 
-    // Frames run only during a burst; a new burst restarts the animation.
-    LaunchedEffect(bursts, palette) {
-        bursts.collectLatest {
-            if (state.width <= 0f) return@collectLatest
-            state.spawn(density, palette.size)
-            while (state.active) {
-                withFrameNanos { now ->
-                    state.step(now, density)
-                    frameNanos = now
+    // Frames run only during a burst; a new burst restarts the animation. A burst stops (and is
+    // dropped) when the app leaves the screen, so no frames are requested in the background.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(bursts, palette, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            try {
+                bursts.collectLatest {
+                    if (state.width <= 0f) return@collectLatest
+                    state.spawn(density, palette.size)
+                    while (state.active) {
+                        withFrameNanos { now ->
+                            state.step(now, density)
+                            frameNanos = now
+                        }
+                    }
+                    frameNanos = 0L
                 }
+            } finally {
+                state.active = false
+                frameNanos = 0L
             }
-            frameNanos = 0L
         }
     }
 

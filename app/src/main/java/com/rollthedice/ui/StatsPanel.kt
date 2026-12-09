@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,37 +39,61 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalDensity
 import kotlin.math.roundToInt
 /** Stats right above the roll area: total rolls, average and face distribution. */
 @Composable
-fun StatsPanel(stats: DiceStats, theme: DiceTheme, rolling: Boolean, history: List<List<DieRoll>>, onHistory: () -> Unit) {
+fun StatsPanel(
+    stats: DiceStats,
+    theme: DiceTheme,
+    rolling: Boolean,
+    history: List<List<DieRoll>>,
+    onHistory: () -> Unit,
+    onMatrixPlaced: (Rect) -> Unit = {},
+) {
     Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp)) {
-        // Metrics on the start side take the free width (and wrap their captions);
-        // the matrix of recent rolls sits on the end side, under the achievements block.
-        // The matrix is fitted to the height of the metrics and aligned with their bottom, so it
-        // never reaches down to the chart (a caption that wraps makes the metrics, and rows, taller).
-        var metricsHeight by remember { mutableIntStateOf(0) }
-        val density = LocalDensity.current
-        val rowHeight = if (metricsHeight == 0) MATRIX_ROW else with(density) {
-            ((metricsHeight.toDp() - MATRIX_PAD) / 3).coerceIn(MIN_MATRIX_ROW, MATRIX_ROW)
-        }
-        Row(verticalAlignment = Alignment.Bottom) {
-            Row(Modifier.weight(1f).onSizeChanged { metricsHeight = it.height }) {
-                Metric(stringResource(R.string.stat_rolls, stats.die.label), stats.total.toString(), theme, Modifier.weight(1f, fill = false))
+        // Metrics on the start side take the free width (and wrap their captions); the matrix of
+        // recent rolls sits on the end side. Its faded top row ends level with the bottom of the
+        // metrics' captions (it reaches up into the free space under the achievements block), and
+        // its three clear rows go on down from there; the last one hangs into the gap above the chart
+        // (beside its caption), so the chart stays where it was.
+        var rollsCaption by remember { mutableIntStateOf(0) }
+        var averageCaption by remember { mutableIntStateOf(0) }
+        val captionHeight = maxOf(rollsCaption, averageCaption)
+        val rowHeight = MATRIX_ROW
+        Row(verticalAlignment = Alignment.Top) {
+            Row(Modifier.weight(1f)) {
+                Metric(
+                    stringResource(R.string.stat_rolls, stats.die.label), stats.total.toString(), theme, Modifier.weight(1f, fill = false),
+                    onCaptionHeight = { rollsCaption = it },
+                )
                 Spacer(Modifier.width(28.dp))
                 Metric(
                     stringResource(R.string.stat_average),
                     if (stats.total == 0) "—" else String.format(numberLocale(), "%.2f", stats.average),
                     theme,
                     Modifier.weight(1f, fill = false),
+                    onCaptionHeight = { averageCaption = it },
                 )
             }
             Spacer(Modifier.width(8.dp))
-            RollMatrix(history, theme, onHistory, rowHeight = rowHeight)
+            RollMatrix(
+                history, theme, onHistory, rowHeight = rowHeight, onTickerPlaced = onMatrixPlaced,
+                modifier = Modifier.layout { measurable, constraints ->
+                    val p = measurable.measure(constraints.copy(maxHeight = Constraints.Infinity))
+                    // Where the matrix starts: one row (and its top padding) above the captions' bottom.
+                    val y = captionHeight - (MATRIX_PAD / 2 + rowHeight).roundToPx()
+                    layout(p.width, (p.height + y - rowHeight.roundToPx()).coerceAtLeast(0)) { p.place(0, y) }
+                },
+            )
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
+        Caption(stringResource(R.string.caption_distribution), theme)
+        Spacer(Modifier.height(6.dp))
         Box(Modifier.padding(end = 6.dp)) {
             Distribution(stats, theme, highlight = if (rolling) null else stats.last)
         }
@@ -76,9 +101,9 @@ fun StatsPanel(stats: DiceStats, theme: DiceTheme, rolling: Boolean, history: Li
 }
 
 @Composable
-private fun Metric(label: String, value: String, theme: DiceTheme, modifier: Modifier = Modifier) {
+private fun Metric(label: String, value: String, theme: DiceTheme, modifier: Modifier = Modifier, onCaptionHeight: (Int) -> Unit = {}) {
     Column(modifier) {
-        Caption(label, theme)
+        Box(Modifier.onSizeChanged { onCaptionHeight(it.height) }) { Caption(label, theme) }
         Text(value, color = theme.text, fontSize = 22.sp, fontWeight = FontWeight.Light, maxLines = 1)
     }
 }
@@ -88,6 +113,9 @@ private fun Distribution(stats: DiceStats, theme: DiceTheme, highlight: Int?) {
     val max = stats.faceCounts.maxOrNull()?.coerceAtLeast(1) ?: 1
     val n = stats.faceCounts.size
     val gap = if (n <= 6) 10.dp else 6.dp
+    // Above each bar: the share of rolls of that number, as a whole percentage in the app's language.
+    val locale = LocalConfiguration.current.locales[0]
+    val percent = remember(locale) { java.text.NumberFormat.getPercentInstance(locale).apply { maximumFractionDigits = 0 } }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val fitWidth = (maxWidth - gap * (n - 1)) / n
         // Columns never get narrower than MIN_COLUMN: if they don't fit (D12, D20), the chart scrolls.
@@ -109,7 +137,7 @@ private fun Distribution(stats: DiceStats, theme: DiceTheme, highlight: Int?) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .then(if (scrollable) Modifier.fadingEdges(scroll, width = FADE_WIDTH).horizontalScroll(scroll) else Modifier),
+                .then(if (scrollable) Modifier.fadingEdges(scroll, width = FADE_WIDTH, arrowColor = theme.text).horizontalScroll(scroll) else Modifier),
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.Bottom,
         ) {
@@ -117,6 +145,7 @@ private fun Distribution(stats: DiceStats, theme: DiceTheme, highlight: Int?) {
                 Bar(
                     value = v,
                     count = stats.faceCounts[v - 1],
+                    label = percent.format(if (stats.total == 0) 0.0 else stats.faceCounts[v - 1].toDouble() / stats.total),
                     max = max,
                     active = v == highlight,
                     barArea = BAR_AREA,
@@ -135,6 +164,7 @@ private fun Distribution(stats: DiceStats, theme: DiceTheme, highlight: Int?) {
 private fun Bar(
     value: Int,
     count: Int,
+    label: String,
     max: Int,
     active: Boolean,
     barArea: Float,
@@ -149,7 +179,8 @@ private fun Bar(
         label = "barColor$value",
     )
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(count.toString(), color = theme.textMuted, fontSize = countSize, maxLines = 1, softWrap = false)
+        // "100 %" may be a bit wider than a narrow column: let it spill into the gaps instead of clipping.
+        Text(label, color = theme.textMuted, fontSize = countSize, maxLines = 1, softWrap = false, modifier = Modifier.wrapContentWidth(unbounded = true))
         Spacer(Modifier.height(4.dp))
         // Each bar lives in a fixed-height box, so labels are never pushed out.
         Box(
@@ -177,8 +208,6 @@ private fun Bar(
 }
 
 private val MIN_COLUMN = 30.dp
-/** Smallest matrix row that still reads well; a slightly taller matrix rises into the space above. */
-private val MIN_MATRIX_ROW = 18.dp
 private val FADE_WIDTH = 28.dp
 private const val BAR_AREA = 40f
 

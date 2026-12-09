@@ -105,6 +105,63 @@ class DiceSimulation(
     val isBusy get() = phase != Phase.IDLE
 
     /**
+     * Where the die should come to lie after the dice on the table changed (not after a throw):
+     * a die falling in glides there once it lands. Cleared by a throw.
+     */
+    var homeX = 0f; private set
+    var homeZ = 0f; private set
+    var hasHome = false; private set
+    /** The face the die should show once it is at rest (0: any); cleared by a throw. */
+    var wantFace = 0
+    /** Falling in from above the view: the top wall lets it through until it lands. */
+    private var dropping = false
+    /** Body color of this die (ARGB), or 0 for the theme's die color. */
+    var tint = 0
+
+    /** Height of a little hop while gliding (a die turning over to another face). */
+    private var settleHop = 0f
+
+    /**
+     * Being swept off the table by an invisible palm moving to the left (−x) from [palmX]: the palm
+     * pushes the die (with friction, so it tips and tumbles), there are no walls, and it never settles.
+     */
+    var sweeping = false; private set
+    var palmX = 0f; private set
+    private var palmZ = 0f
+    private var palmV = 0f
+    private var palmT = 0f
+    /** This die's palm: the way it pushes (mostly −x, a little askew) and how it leans and hits. */
+    private var palmUx = -1f
+    private var palmUz = 0f
+    private var palmNx = PALM_NX
+    private var palmNy = PALM_NY
+    private var palmPower = 1f
+
+    /**
+     * Starts the sweep. Each die gets a slightly different hit ([random]): a hand knocking dice off a
+     * table is not a straight ruler, so they go off askew, some higher and harder than others.
+     */
+    fun sweepFrom(x: Float, random: kotlin.random.Random = kotlin.random.Random.Default) {
+        hasHome = false; wantFace = 0; dropping = false
+        velocity = Vec3.ZERO; angularVelocity = Vec3.ZERO
+        rollTime = 0f; restTime = 0f; accumulator = 0f; lastImpactTime = -1f
+        val yaw = (random.nextFloat() * 2f - 1f) * PALM_YAW
+        palmUx = -kotlin.math.cos(yaw); palmUz = kotlin.math.sin(yaw)
+        val lean = PALM_LEAN + (random.nextFloat() * 2f - 1f) * PALM_LEAN_SPREAD
+        palmNx = kotlin.math.cos(lean); palmNy = kotlin.math.sin(lean)
+        palmPower = 1f + (random.nextFloat() * 2f - 1f) * PALM_POWER_SPREAD
+        palmX = x; palmZ = pz; palmV = PALM_START * palmPower; palmT = 0f
+        sweeping = true
+        phase = Phase.ROLLING
+    }
+
+    fun setHome(x: Float, z: Float) { homeX = x; homeZ = z; hasHome = true }
+    fun clearHome() { hasHome = false }
+
+    /** The face that is up (or down, for a D4) now. */
+    val shownFace: Int get() = shape.resultFace(orientation).value
+
+    /**
      * Radius of the sphere used for collisions with other dice. It covers the die's horizontal
      * extent at rest, so resting dice that keep this distance never intersect.
      */
@@ -466,6 +523,7 @@ class DiceSimulation(
      */
     fun throwDice(): Boolean {
         val respin = phase != Phase.IDLE
+        hasHome = false; wantFace = 0; dropping = false
         rollTime = 0f
         restTime = 0f
         accumulator = 0f
@@ -486,6 +544,48 @@ class DiceSimulation(
         angularVelocity = axis * randRange(14f, 22f)
         phase = Phase.ROLLING
         return respin
+    }
+
+    /**
+     * Drops the die in from height [y] above (x, z), turning a little: it falls through the top wall
+     * of the view (it comes from under the screen's top block) and lands by physics. Results of such a
+     * fall are not a throw: the scene ignores them.
+     */
+    fun dropIn(x: Float, y: Float, z: Float) {
+        val axis = Vec3(randRange(-1f, 1f), randRange(-1f, 1f), randRange(-1f, 1f)).normalized()
+            .let { if (it.lengthSq() < 0.5f) Vec3(1f, 0f, 0f) else it }
+        orientation = Quat.fromAxisAngle(axis, randRange(0f, 6.2831855f))
+        position = Vec3(x, y, z)
+        velocity = Vec3(0f, -DROP_SPEED, 0f)
+        angularVelocity = axis * randRange(4f, 8f)
+        rollTime = 0f; restTime = 0f; accumulator = 0f; lastImpactTime = -1f
+        dropping = true
+        phase = Phase.ROLLING
+    }
+
+    /**
+     * Glides the resting (or settling) die to (x, z) over [duration] s. With a [face] it turns over to
+     * show that face on the way, with a small hop; otherwise it keeps lying as it is.
+     */
+    fun glideTo(x: Float, z: Float, face: Int, duration: Float) {
+        if (phase == Phase.ROLLING) return
+        val s = shape
+        val o = orientation
+        val turn = face in 1..s.sides && face != shownFace
+        settleTo = if (turn) {
+            val n = o.rotate(s.face(face).normal)
+            (Quat.fromTo(n, if (s.resultDown) DOWN else Vec3.UP) * o).normalized()
+        } else if (phase == Phase.SETTLING) settleTo else o
+        settleFrom = o
+        settleFromXZ = Vec3(px, 0f, pz)
+        settleToXZ = Vec3(x, 0f, z)
+        settleLift = max(0f, py - restHeight(o))
+        settleHop = if (turn) TURN_HOP else 0f
+        settleVX = 0f; settleVZ = 0f
+        settleDuration = duration
+        settleResult = s.resultFace(settleTo).value
+        settleT = 0f
+        phase = Phase.SETTLING
     }
 
     /** Advance the simulation by [frameDt] seconds of real time. */
@@ -529,11 +629,32 @@ class DiceSimulation(
         val floorImpact = resolvePlane(0f, 1f, 0f, 0f, RESTITUTION)
         if (floorImpact >= 0f) {
             contact = true; impact = max(impact, floorImpact)
+            dropping = false
         }
         val w = wallData
-        if (w.isNotEmpty()) {
+        if (sweeping) {
+            // The palm speeds up to a brisk sweep. Its contact is solved in its own frame (it moves at
+            // −palmV), so it carries the die along; the palm is smooth, so the floor's grip tips it over.
+            // A flick: the palm strikes fast and then eases off, so the dice fly on ahead of it and
+            // tumble; it keeps following slowly to push any that stop short.
+            palmT += h
+            palmV = palmPower * (if (palmT < PALM_STRIKE) min(PALM_START + PALM_ACCEL * palmT, PALM_SPEED)
+            else max(PALM_SPEED - PALM_DECEL * (palmT - PALM_STRIKE), PALM_MIN))
+            palmX += palmUx * palmV * h; palmZ += palmUz * palmV * h
+            // The palm leans back, like a hand swiping low over the table: it hits the dice from the
+            // side and below, so they jump, turn over and fly off.
+            val nx = palmUx * palmNx
+            val nz = palmUz * palmNx
+            val ux = palmUx * palmV
+            val uz = palmUz * palmV
+            vx -= ux; vz -= uz
+            impact = max(impact, resolvePlane(nx, palmNy, nz, nx * palmX + nz * palmZ, PALM_RESTITUTION, PALM_FRICTION))
+            vx += ux; vz += uz
+        } else if (w.isNotEmpty()) {
+            // The last wall is the top of the view, which a die falling in passes through.
+            val end = if (dropping) w.size - 4 else w.size
             var i = 0
-            while (i < w.size) {
+            while (i < end) {
                 impact = max(impact, resolvePlane(w[i], w[i + 1], w[i + 2], w[i + 3], WALL_RESTITUTION))
                 i += 4
             }
@@ -557,6 +678,7 @@ class DiceSimulation(
             vx *= k; vz *= k
         }
 
+        if (sweeping) return
         val speed = sqrt(vx * vx + vy * vy + vz * vz)
         val spin = sqrt(wx * wx + wy * wy + wz * wz)
         // At rest on the floor, or lying still on top of other dice.
@@ -596,7 +718,7 @@ class DiceSimulation(
      * The rounded die is a core polyhedron grown by a sphere of radius [RADIUS], so it is enough
      * to test the core's corners. @return impact speed, or -1 if there was no contact.
      */
-    private fun resolvePlane(nx: Float, ny: Float, nz: Float, offset: Float, restitution: Float): Float {
+    private fun resolvePlane(nx: Float, ny: Float, nz: Float, offset: Float, restitution: Float, friction: Float = FRICTION): Float {
         var maxPen = 0f
         var impact = -1f
         val s = shape
@@ -647,7 +769,7 @@ class DiceSimulation(
                 val ttx = vtx / vtl; val tty = vty / vtl; val ttz = vtz / vtl
                 val rtx = ry * ttz - rz * tty; val rty = rz * ttx - rx * ttz; val rtz = rx * tty - ry * ttx
                 val kt = INV_MASS + invI * (rtx * rtx + rty * rty + rtz * rtz)
-                val jt = min(vtl / kt, FRICTION * jn)
+                val jt = min(vtl / kt, friction * jn)
                 vx -= ttx * jt * INV_MASS; vy -= tty * jt * INV_MASS; vz -= ttz * jt * INV_MASS
                 wx -= rtx * jt * invI; wy -= rty * jt * invI; wz -= rtz * jt * invI
             }
@@ -703,6 +825,7 @@ class DiceSimulation(
         val v = sqrt(vx * vx + vz * vz)
         val k = if (v > vMax && v > 1e-4f) vMax / v else 1f
         settleVX = vx * k; settleVZ = vz * k
+        settleHop = 0f
         settleT = 0f
         phase = Phase.SETTLING
     }
@@ -721,7 +844,8 @@ class DiceSimulation(
         px = f.x + (t.x - f.x) * h01 + settleVX * h10
         pz = f.z + (t.z - f.z) * h01 + settleVZ * h10
         // A die lying on another one first glides off it, then comes down (not straight through it).
-        py = restHeight(q) - shape.restSink * e + settleLift * (1f - h01 * h01 * h01 * h01)
+        py = restHeight(q) - shape.restSink * e + settleLift * (1f - h01 * h01 * h01 * h01) +
+            settleHop * kotlin.math.sin(Math.PI.toFloat() * s)
         if (settleT >= 1f) {
             orientation = settleTo
             // The face lies flat on the floor: the center is at the inscribed sphere radius.
@@ -782,11 +906,33 @@ class DiceSimulation(
 
     companion object {
         const val HALF = 0.5f
-        /** Edge rounding radius of the D6. */
+        /** Edge rounding radius of the D6 for physics (its collision probes need this much rounding). */
         const val RADIUS = 0.09f
+        /** Edge rounding radius of the D6 as drawn: the same as the D8's, so the dice look of one set. */
+        const val DRAWN_RADIUS = 0.065f
         private const val SQRT2 = 1.4142135f
         /** Hits weaker than this (normal speed) are not reported to the listener. */
         const val MIN_IMPACT = 1.2f
+        /**
+         * The sweeping palm (units/s): speed when it touches the first die, acceleration to its top
+         * speed during the strike (s), then easing off to a slow follow.
+         */
+        private const val PALM_START = 14f
+        private const val PALM_ACCEL = 140f
+        private const val PALM_SPEED = 22f
+        private const val PALM_STRIKE = 0.07f
+        private const val PALM_DECEL = 34f
+        private const val PALM_MIN = 6f
+        private const val PALM_RESTITUTION = 0.5f
+        private const val PALM_FRICTION = 0.55f
+        /** The palm's face: its normal, leaning about 26° up from the floor (each die a little more or less). */
+        private const val PALM_NX = 0.899f
+        private const val PALM_NY = 0.438f
+        private const val PALM_LEAN = 0.45f
+        private const val PALM_LEAN_SPREAD = 0.14f
+        /** How far askew (radians) and how much harder or softer a die can be hit. */
+        private const val PALM_YAW = 0.38f
+        private const val PALM_POWER_SPREAD = 0.18f
 
         const val GRAVITY = 30f
         const val RESTITUTION = 0.35f
@@ -821,6 +967,10 @@ class DiceSimulation(
         /** Maximum duration of one spin, s. */
         const val MAX_ROLL_TIME = 2.0f
         const val SETTLE_DURATION = 0.3f
+        /** Downward speed a die falling in starts with. */
+        private const val DROP_SPEED = 2f
+        /** Hop of a die turning over to another face. */
+        private const val TURN_HOP = 0.45f
         const val FORCE_SETTLE_AT = MAX_ROLL_TIME - 0.32f
 
         const val SUBSTEP = 1f / 600f

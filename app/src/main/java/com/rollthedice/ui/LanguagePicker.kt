@@ -1,5 +1,10 @@
 package com.rollthedice.ui
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.background
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.animateColorAsState
 import androidx.appcompat.app.AppCompatDelegate
 import android.content.Context
 import android.content.ContextWrapper
@@ -133,13 +138,15 @@ private class LocalizedContext(base: Context, config: Configuration) : ContextWr
 fun LanguagePickerDialog(theme: DiceTheme, caption: String, selected: AppLanguage, onSelect: (AppLanguage) -> Unit, onDismiss: () -> Unit) {
     var chosen by remember { mutableStateOf(selected.tag) }
     var picked by remember { mutableStateOf(false) }
-    LaunchedEffect(picked) {
-        if (picked) {
-            delay(CLOSE_DELAY_MS)
-            onDismiss()
-        }
-    }
-    DialogCard(theme, onDismiss) {
+    val reveal = LocalThemeReveal.current
+    // The language chosen is applied once the dialog has folded away.
+    var pending by remember { mutableStateOf<AppLanguage?>(null) }
+    DialogCard(theme, onDismiss = {
+        pending?.let { lang -> if (reveal != null) reveal.crossfadeSoon { onSelect(lang) } else onSelect(lang) }
+        onDismiss()
+    }) {
+        val close = LocalDialogClose.current
+
         Caption(caption, theme)
         Spacer(Modifier.height(16.dp))
         val scroll = rememberScrollState()
@@ -150,9 +157,13 @@ fun LanguagePickerDialog(theme: DiceTheme, caption: String, selected: AppLanguag
                         LanguageTile(lang, lang.tag == chosen, theme, Modifier.weight(1f)) {
                             if (picked) return@LanguageTile
                             picked = true
+                            // The dialog folds away first, as it appeared but backwards, untouched by
+                            // the new language; then the texts behind change over (the old ones fading
+                            // out over the new ones).
+                            close()
                             if (lang.tag != chosen) {
                                 chosen = lang.tag
-                                onSelect(lang)
+                                pending = lang
                             }
                         }
                     }
@@ -164,14 +175,17 @@ fun LanguagePickerDialog(theme: DiceTheme, caption: String, selected: AppLanguag
     }
 }
 
-private const val CLOSE_DELAY_MS = 280L
+
 
 @Composable
 private fun LanguageTile(lang: AppLanguage, selected: Boolean, theme: DiceTheme, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
+    // The chosen language also gets a light fill, like the theme picked in the settings.
+    val fill by animateColorAsState(theme.textMuted.copy(alpha = if (selected) 0.14f else 0f), tween(200), label = "languageFill")
     Box(
         modifier
             .clip(shape)
+            .background(fill)
             .border(
                 if (selected) 2.dp else 1.dp,
                 if (selected) theme.accent else theme.textMuted.copy(alpha = 0.25f),

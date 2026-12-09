@@ -17,7 +17,7 @@
         <item quantity="other">Tutti i livelli sbloccati · %1$s volte</item>
     </plurals>
 
-    <string name="caption_theme">TEMA</string>
+    <string name="caption_theme">TEMI</string>
     <string name="caption_faces">FACCE</string>
     <string name="faces_pips">Punti</string>
     <string name="faces_digits">Numeri</string>
@@ -25,8 +25,6 @@
     <string name="caption_vibration">VIBRAZIONE</string>
     <string name="on">Attivo</string>
     <string name="off">Disattivo</string>
-    <string name="reset_stats">Azzera statistiche</string>
-    <string name="reset_confirm">Tocca di nuovo per azzerare tutto</string>
 
     <string name="caption_die">DADO</string>
     <string name="caption_language">LINGUA</string>
@@ -51,15 +49,6 @@
         <item quantity="other">Livello %1$s · %2$s volte</item>
     </plurals>
 
-    <string name="theme_graphite">Grafite</string>
-    <string name="theme_midnight">Mezzanotte</string>
-    <string name="theme_felt">Panno</string>
-    <string name="theme_slate">Ardesia</string>
-    <string name="theme_lavender">Lavanda</string>
-    <string name="theme_sand">Sabbia</string>
-    <string name="theme_snow">Neve</string>
-    <string name="theme_mint">Menta</string>
-    <string name="theme_coral">Corallo</string>
 
     <string name="rank_novice">Principiante</string>
     <string name="rank_amateur">Amatore</string>
@@ -100,8 +89,6 @@
     <string name="set_create">Crea set</string>
     <string name="dice_select">Scegli</string>
     <string name="dice_count">Dadi: %1$s / %2$s</string>
-    <string name="set_delete">Elimina</string>
-    <string name="cd_delete_set">Elimina set %1$s</string>
     <string name="cd_fewer">Meno %1$s</string>
     <string name="cd_more">Più %1$s</string>
     <plurals name="history_count">
@@ -109,4 +96,102 @@
         <item quantity="many">%1$s lanci</item>
         <item quantity="other">%1$s lanci</item>
     </plurals>
+
+    <string name="ach_set_jackpot_title">Jackpot</string>
+    <string name="ach_set_jackpot_desc">Ogni dado di un lancio del set mostra il suo numero più alto</string>
+    <string name="ach_set_unison_title">Unisono</string>
+    <string name="ach_set_unison_desc">Tutti i dadi di un lancio del set mostrano lo stesso numero</string>
+    <string name="ach_set_straight_title">Scala</string>
+    <string name="ach_set_straight_desc">Tre o più dadi mostrano numeri consecutivi, ad es. 2‑3‑4</string>
+    <string name="ach_set_full_table_title">Tavolo pieno</string>
+    <string name="ach_set_full_table_desc">Lancia un set di 10 dadi</string>
+    <string name="ach_set_big_hand_title">Mano pesante</string>
+    <string name="ach_set_big_hand_desc">I dadi di un lancio sommano 50 o più</string>
+    <string name="set_default_name">Nuovo set</string>
+    <string name="set_rename_title">Rinomina set</string>
+    <string name="cd_rename_set">Rinomina set %1$s</string>
+    <string name="cd_check_set">Seleziona set %1$s</string>
+    <string name="cancel">Annulla</string>
+    <string name="save">Salva</string>
+    <string name="cd_history_clear">Cancella cronologia</string>
+    <string name="history_clear_title">Cancellare la cronologia?</string>
+    <string name="history_clear_message">Tutti i lanci di «%1$s» verranno rimossi dalla cronologia. Statistiche e obiettivi restano.</string>
+    <string name="history_clear_action">Cancella</string>
+    <string name="cd_dice_reset">Azzera la selezione dei dadi</string>
+    <string name="caption_data">DATI</string>
+    <string name="data_stats">Statistiche</string>
+    <string name="data_stats_hint">Lanci, medie, grado e cronologia</string>
+    <string name="data_item_stats">statistiche, grado e cronologia dei lanci</string>
+    <string name="data_achievements">Obiettivi</string>
+    <string name="data_achievements_hint">Avanzamento di tutti gli obiettivi</string>
+    <string name="data_item_achievements">obiettivi</string>
+    <string name="data_sets">Set</string>
+    <string name="data_sets_hint">Set salvati e la loro cronologia</string>
+    <string name="data_item_sets">set salvati</string>
+    <string name="data_delete">Elimina selezionati</string>
+    <string name="data_confirm_title">Eliminare i dati?</string>
+    <string name="data_confirm_message">Verrà eliminato: %1$s. Le impostazioni restano. L\'operazione non può essere annullata.</string>
+    <string name="data_delete_action">Elimina</string>
+    <string name="list_separator">", "</string>
+    <string name="cd_about">Informazioni</string>
+    <string name="about_tagline">Simulatore di dadi 3D</string>
+    <string name="about_version">Versione %1$s</string>
+    <string name="about_developer">Sviluppatore</string>
+    <string name="about_source">Codice sorgente su GitHub</string>
+    <string name="about_license">Software libero con licenza GPL-3.0</string>
+    <string name="close">Chiudi</string>
+    <string name="theme_group_dark">Scuri</string>
+    <string name="theme_group_mid">Moderati</string>
+    <string name="theme_group_light">Chiari</string>
+    <string name="theme_custom">Mio %1$d</string>
+    <string name="theme_new_title">Nuovo tema</string>
+    <string name="theme_new_short">Nuovo</string>
+    <string name="theme_caption_background">SFONDO</string>
+    <string name="theme_caption_accent">ACCENTO</string>
+    <string name="theme_caption_die">DADO</string>
+    <string name="theme_add">Aggiungi un tema</string>
+    <string name="theme_apply">Applica</string>
+    <string name="theme_delete_title">Eliminare il tema?</string>
+    <string name="theme_delete_message">Il tema «%1$s» verrà eliminato.</string>
+    <string name="theme_edit_colors">Cambia colori</string>
+    <string name="theme_delete">Elimina</string>
+    <string name="theme_edit_title">Impostazioni tema</string>
+    <string name="theme_black">Nero</string>
+    <string name="theme_grey">Grigio</string>
+    <string name="theme_white">Bianco</string>
+    <string name="theme_hint_tones">Tieni premuto un tono per vederne i temi</string>
+    <string name="theme_hint_themes">Tieni premuto un tema per modificarlo</string>
+    <string name="data_themes">Temi</string>
+    <string name="data_themes_hint">I tuoi temi e le modifiche a quelli integrati</string>
+    <string name="data_item_themes">i tuoi temi (torna il set standard)</string>
+    <string name="sets_delete_title">Eliminare i set?</string>
+    <string name="sets_delete_message">I set selezionati e la loro cronologia verranno eliminati.</string>
+    <string name="set_name_title">Nome del set</string>
+    <string name="set_create_action">Crea</string>
+    <string name="set_edit_title">Modifica set</string>
+    <string name="caption_dice_colors">COLORI DEI DADI</string>
+    <string name="cd_theme_color">Colore del tema</string>
+    <string name="cd_color">Colore %1$d</string>
+    <string name="set_colors_reset">Ripristina colori</string>
+    <string name="sets_hold_hint">Tieni premuto per selezionare</string>
+    <string name="sets_select_all">Seleziona tutto</string>
+    <string name="sets_select_none">Deseleziona tutto</string>
+    <string name="caption_distribution">DISTRIBUZIONE</string>
+    <string name="theme_midnight">Mezzanotte</string>
+    <string name="theme_sunset">Tramonto</string>
+    <string name="theme_aurora">Aurora</string>
+    <string name="theme_denim">Denim</string>
+    <string name="theme_heather">Erica</string>
+    <string name="theme_lagoon">Laguna</string>
+    <string name="theme_mint">Menta</string>
+    <string name="theme_peach">Pesca</string>
+    <string name="theme_lilac">Lillà</string>
+    <string name="history_collapse">Comprimi</string>
+    <string name="cd_back">Indietro</string>
+    <string name="theme_kind_mid">Tema intermedio</string>
+    <string name="theme_kind_light">Tema chiaro</string>
+    <string name="theme_hint_default">Tema base non modificabile</string>
+    <string name="theme_kind_dark">Tema scuro</string>
+    <string name="sets_same_dice">Già presenti: %1$d</string>
+    <string name="sets_current">Attuale</string>
 </resources>

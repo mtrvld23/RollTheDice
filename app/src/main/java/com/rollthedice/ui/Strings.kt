@@ -35,6 +35,11 @@ fun achievementTitleRes(event: GameEvent): Int = when (event) {
     GameEvent.FULL_SET -> R.string.ach_full_set_title
     GameEvent.OPPOSITES -> R.string.ach_opposites_title
     GameEvent.RESPIN -> R.string.ach_respin_title
+    GameEvent.SET_JACKPOT -> R.string.ach_set_jackpot_title
+    GameEvent.SET_UNISON -> R.string.ach_set_unison_title
+    GameEvent.SET_STRAIGHT -> R.string.ach_set_straight_title
+    GameEvent.SET_FULL_TABLE -> R.string.ach_set_full_table_title
+    GameEvent.SET_BIG_HAND -> R.string.ach_set_big_hand_title
 }
 
 @StringRes
@@ -48,6 +53,11 @@ fun achievementDescRes(event: GameEvent): Int = when (event) {
     GameEvent.FULL_SET -> R.string.ach_full_set_desc
     GameEvent.OPPOSITES -> R.string.ach_opposites_desc
     GameEvent.RESPIN -> R.string.ach_respin_desc
+    GameEvent.SET_JACKPOT -> R.string.ach_set_jackpot_desc
+    GameEvent.SET_UNISON -> R.string.ach_set_unison_desc
+    GameEvent.SET_STRAIGHT -> R.string.ach_set_straight_desc
+    GameEvent.SET_FULL_TABLE -> R.string.ach_set_full_table_desc
+    GameEvent.SET_BIG_HAND -> R.string.ach_set_big_hand_desc
 }
 
 /** UI language: BCP 47 tag, short button label and native name. */

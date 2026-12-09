@@ -41,6 +41,23 @@ class HistoryStore(private val dir: File) {
 
     suspend fun delete(key: String) = io { file(key).delete(); Unit }
 
+    /** Moves the history of [from] to [to] (a set whose dice changed); an existing [to] is replaced. */
+    suspend fun move(from: String, to: String) = io {
+        val src = file(from)
+        if (src.exists() && from != to) {
+            val dst = file(to)
+            dst.delete()
+            src.renameTo(dst)
+        }
+        Unit
+    }
+
+    /** Empties the history of [key] but keeps its file, so old results are not seeded back. */
+    suspend fun clear(key: String) = io {
+        dir.mkdirs()
+        file(key).writeText("")
+    }
+
     /** Empties every history but keeps the files, so old results are not seeded back. */
     suspend fun clearAll() = io {
         dir.listFiles()?.forEach { if (it.isFile) it.writeText("") }

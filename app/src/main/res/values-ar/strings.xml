@@ -23,7 +23,7 @@
         <item quantity="other">تم فتح كل المستويات · %1$s مرة</item>
     </plurals>
 
-    <string name="caption_theme">المظهر</string>
+    <string name="caption_theme">السمات</string>
     <string name="caption_faces">الأوجه</string>
     <string name="faces_pips">نقاط</string>
     <string name="faces_digits">أرقام</string>
@@ -31,8 +31,6 @@
     <string name="caption_vibration">الاهتزاز</string>
     <string name="on">تشغيل</string>
     <string name="off">إيقاف</string>
-    <string name="reset_stats">إعادة ضبط الإحصائيات</string>
-    <string name="reset_confirm">اضغط مرة أخرى لإعادة ضبط كل شيء</string>
 
     <string name="caption_die">النرد</string>
     <string name="caption_language">اللغة</string>
@@ -63,15 +61,6 @@
         <item quantity="other">المستوى %1$s · %2$s مرة</item>
     </plurals>
 
-    <string name="theme_graphite">غرافيت</string>
-    <string name="theme_midnight">منتصف الليل</string>
-    <string name="theme_felt">جوخ</string>
-    <string name="theme_slate">أردواز</string>
-    <string name="theme_lavender">لافندر</string>
-    <string name="theme_sand">رمل</string>
-    <string name="theme_snow">ثلج</string>
-    <string name="theme_mint">نعناع</string>
-    <string name="theme_coral">مرجان</string>
 
     <string name="rank_novice">مبتدئ</string>
     <string name="rank_amateur">هاوٍ</string>
@@ -112,8 +101,6 @@
     <string name="set_create">إنشاء مجموعة</string>
     <string name="dice_select">اختيار</string>
     <string name="dice_count">النرد: %1$s / %2$s</string>
-    <string name="set_delete">حذف</string>
-    <string name="cd_delete_set">حذف المجموعة %1$s</string>
     <string name="cd_fewer">تقليل %1$s</string>
     <string name="cd_more">زيادة %1$s</string>
     <plurals name="history_count">
@@ -124,4 +111,102 @@
         <item quantity="many">%1$s رمية</item>
         <item quantity="other">%1$s رمية</item>
     </plurals>
+
+    <string name="ach_set_jackpot_title">الجائزة الكبرى</string>
+    <string name="ach_set_jackpot_desc">كل نرد في رمية المجموعة يُظهر أعلى رقم له</string>
+    <string name="ach_set_unison_title">انسجام</string>
+    <string name="ach_set_unison_desc">كل نرود رمية المجموعة تُظهر الرقم نفسه</string>
+    <string name="ach_set_straight_title">متتالية</string>
+    <string name="ach_set_straight_desc">ثلاثة نرود أو أكثر تُظهر أرقامًا متتالية، مثل 2‑3‑4</string>
+    <string name="ach_set_full_table_title">طاولة كاملة</string>
+    <string name="ach_set_full_table_desc">ارمِ مجموعة من 10 نرود</string>
+    <string name="ach_set_big_hand_title">يد كبيرة</string>
+    <string name="ach_set_big_hand_desc">مجموع نرود الرمية الواحدة 50 أو أكثر</string>
+    <string name="set_default_name">مجموعة جديدة</string>
+    <string name="set_rename_title">إعادة تسمية المجموعة</string>
+    <string name="cd_rename_set">إعادة تسمية المجموعة %1$s</string>
+    <string name="cd_check_set">تحديد المجموعة %1$s</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="cd_history_clear">مسح السجل</string>
+    <string name="history_clear_title">مسح السجل؟</string>
+    <string name="history_clear_message">ستُحذف كل رميات «%1$s» من السجل. تبقى الإحصائيات والإنجازات.</string>
+    <string name="history_clear_action">مسح</string>
+    <string name="cd_dice_reset">إعادة تعيين اختيار النرد</string>
+    <string name="caption_data">البيانات</string>
+    <string name="data_stats">الإحصائيات</string>
+    <string name="data_stats_hint">الرميات والمتوسطات والرتبة وسجل الرميات</string>
+    <string name="data_item_stats">الإحصائيات والرتبة وسجل الرميات</string>
+    <string name="data_achievements">الإنجازات</string>
+    <string name="data_achievements_hint">تقدّم جميع الإنجازات</string>
+    <string name="data_item_achievements">الإنجازات</string>
+    <string name="data_sets">المجموعات</string>
+    <string name="data_sets_hint">المجموعات المحفوظة وسجلها</string>
+    <string name="data_item_sets">المجموعات المحفوظة</string>
+    <string name="data_delete">حذف المحدد</string>
+    <string name="data_confirm_title">حذف البيانات؟</string>
+    <string name="data_confirm_message">سيتم حذف: %1$s. تبقى الإعدادات. لا يمكن التراجع عن ذلك.</string>
+    <string name="data_delete_action">حذف</string>
+    <string name="list_separator">"، "</string>
+    <string name="cd_about">حول التطبيق</string>
+    <string name="about_tagline">محاكي نرد ثلاثي الأبعاد</string>
+    <string name="about_version">الإصدار %1$s</string>
+    <string name="about_developer">المطوّر</string>
+    <string name="about_source">الشيفرة المصدرية على GitHub</string>
+    <string name="about_license">برنامج حر بترخيص GPL-3.0</string>
+    <string name="close">إغلاق</string>
+    <string name="theme_group_dark">داكنة</string>
+    <string name="theme_group_mid">معتدلة</string>
+    <string name="theme_group_light">فاتحة</string>
+    <string name="theme_custom">مخصص %1$d</string>
+    <string name="theme_new_title">سمة جديدة</string>
+    <string name="theme_new_short">جديدة</string>
+    <string name="theme_caption_background">الخلفية</string>
+    <string name="theme_caption_accent">اللون المميز</string>
+    <string name="theme_caption_die">النرد</string>
+    <string name="theme_add">إضافة سمة</string>
+    <string name="theme_apply">تطبيق</string>
+    <string name="theme_delete_title">حذف السمة؟</string>
+    <string name="theme_delete_message">سيتم حذف السمة «%1$s».</string>
+    <string name="theme_edit_colors">تغيير الألوان</string>
+    <string name="theme_delete">حذف</string>
+    <string name="theme_edit_title">إعدادات السمة</string>
+    <string name="theme_black">أسود</string>
+    <string name="theme_grey">رمادي</string>
+    <string name="theme_white">أبيض</string>
+    <string name="theme_hint_tones">اضغط مطولًا على درجة لعرض سماتها</string>
+    <string name="theme_hint_themes">اضغط مطولًا على سمة لتعديلها</string>
+    <string name="data_themes">السمات</string>
+    <string name="data_themes_hint">سماتك وتعديلات السمات المدمجة</string>
+    <string name="data_item_themes">سماتك (تعود المجموعة القياسية)</string>
+    <string name="sets_delete_title">حذف المجموعات؟</string>
+    <string name="sets_delete_message">سيتم حذف المجموعات المحددة وسجلها.</string>
+    <string name="set_name_title">اسم المجموعة</string>
+    <string name="set_create_action">إنشاء</string>
+    <string name="set_edit_title">تعديل المجموعة</string>
+    <string name="caption_dice_colors">ألوان النرد</string>
+    <string name="cd_theme_color">لون السمة</string>
+    <string name="cd_color">اللون %1$d</string>
+    <string name="set_colors_reset">إعادة تعيين الألوان</string>
+    <string name="sets_hold_hint">اضغط مطولًا على مجموعة لتحديدها</string>
+    <string name="sets_select_all">تحديد الكل</string>
+    <string name="sets_select_none">إلغاء التحديد</string>
+    <string name="caption_distribution">التوزيع</string>
+    <string name="theme_midnight">منتصف الليل</string>
+    <string name="theme_sunset">غروب</string>
+    <string name="theme_aurora">شفق</string>
+    <string name="theme_denim">دنيم</string>
+    <string name="theme_heather">خلنج</string>
+    <string name="theme_lagoon">بحيرة</string>
+    <string name="theme_mint">نعناع</string>
+    <string name="theme_peach">خوخ</string>
+    <string name="theme_lilac">ليلكي</string>
+    <string name="history_collapse">طي</string>
+    <string name="cd_back">رجوع</string>
+    <string name="theme_kind_mid">سمة متوسطة</string>
+    <string name="theme_kind_light">سمة فاتحة</string>
+    <string name="theme_hint_default">لا يمكن تعديل السمة الأساسية</string>
+    <string name="theme_kind_dark">سمة داكنة</string>
+    <string name="sets_same_dice">موجود: %1$d</string>
+    <string name="sets_current">الحالية</string>
 </resources>
