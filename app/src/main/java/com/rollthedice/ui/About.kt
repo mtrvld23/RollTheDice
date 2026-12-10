@@ -1,5 +1,14 @@
 package com.rollthedice.ui
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
@@ -16,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -63,7 +71,7 @@ fun AboutDialog(theme: DiceTheme, onDismiss: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     DialogCard(theme, onDismiss) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            AppIcon(theme, Modifier.size(64.dp))
+            TossingAppIcon(theme)
             Spacer(Modifier.height(14.dp))
             Text(stringResource(R.string.app_name), color = theme.text, fontSize = 22.sp, fontWeight = FontWeight.Medium)
             Text(stringResource(R.string.about_tagline), color = theme.textMuted, fontSize = 14.sp)
@@ -100,3 +108,48 @@ fun AboutDialog(theme: DiceTheme, onDismiss: () -> Unit) {
 
 private fun appVersion(context: Context): String =
     runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
+
+/**
+ * The app icon of the About dialog: a tap tosses it like the dice of the theme sample. It hops up,
+ * turns over and lands with a small bounce; more taps while it is in the air keep it up and spinning.
+ */
+@Composable
+private fun TossingAppIcon(theme: DiceTheme) {
+    val lift = remember { Animatable(0f) }
+    val turn = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val description = stringResource(R.string.app_name)
+    fun toss() {
+        scope.launch {
+            launch {
+                turn.animateTo(turn.targetValue + TOSS_TURN, tween(TOSS_MS, easing = FastOutSlowInEasing))
+                // Settled: the same face up, without a jump.
+                turn.snapTo(turn.value % 360f)
+            }
+            lift.animateTo(1f, tween(TOSS_MS / 2, easing = LinearOutSlowInEasing))
+            lift.animateTo(0f, tween(TOSS_MS / 2, easing = FastOutLinearInEasing))
+            lift.animateTo(0.12f, tween(110, easing = LinearOutSlowInEasing))
+            lift.animateTo(0f, tween(130, easing = FastOutLinearInEasing))
+        }
+    }
+    AppIcon(
+        theme,
+        Modifier
+            .size(64.dp)
+            .graphicsLayer {
+                translationY = -lift.value * TOSS_HEIGHT.toPx()
+                rotationZ = turn.value
+            }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClickLabel = description,
+                onClick = ::toss,
+            ),
+    )
+}
+
+private const val TOSS_MS = 760
+private const val TOSS_TURN = 720f
+private val TOSS_HEIGHT = 26.dp

@@ -1,138 +1,134 @@
 package com.rollthedice.ui
 
-import androidx.compose.ui.zIndex
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.unit.Dp
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.composed
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.foundation.Canvas
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.semantics.selected
-import androidx.compose.animation.SizeTransform
+import androidx.compose.material.icons.rounded.FormatColorReset
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.runtime.key
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import com.rollthedice.engine.DiceSet
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.rollthedice.R
 import com.rollthedice.data.StatsRepository
+import com.rollthedice.engine.DiceSet
 import com.rollthedice.engine.DieType
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlinx.coroutines.launch
 
 /**
  * What is being chosen while the dice are set up on the main screen: how many dice of each type (up to
@@ -247,8 +243,8 @@ internal class SetForm(set: DiceSet, val isNew: Boolean, name: String, colors: L
  * The dice being set up, unfolded on the main screen like the history: the die types with their
  * counts take the place of the rank and achievements, the saved sets the place of the compact block
  * (a little more, the dice area shrinks for them), and the buttons come last. The dice on the table
- * follow the choice as it is made. At [progress] 0 it is the top block of [fromHeight] pixels; as it
- * grows to 1 its background spreads down to its full height while the block fades into it.
+ * follow the choice as it is made. It comes down like a blind from the top of the area as [progress]
+ * goes from 0 to 1 (and goes back up as it returns to 0).
  * [onHeight] reports that full height.
  */
 @Composable
@@ -256,7 +252,6 @@ internal fun DiceEditorPanel(
     state: DiceEditorState,
     theme: DiceTheme,
     progress: () -> Float,
-    fromHeight: Int,
     activeSet: DiceSet?,
     sets: List<DiceSet>,
     setNames: Map<String, String>,
@@ -276,7 +271,6 @@ internal fun DiceEditorPanel(
     /** A die couldn't be added (there are already [DiceSet.MAX_DICE]): the count shakes, this vibrates. */
     onRefuse: () -> Unit,
 ) {
-    var height by remember { mutableIntStateOf(0) }
     val shake = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     fun refuse() {
@@ -292,6 +286,9 @@ internal fun DiceEditorPanel(
     val keyboardFirstBack = rememberKeyboardFirst()
     BackHandler(enabled = form != null) { keyboardFirstBack { state.form = null } }
     var confirmDelete by remember { mutableStateOf(false) }
+    // Sets being deleted turn to sand first; they are deleted once all of them have gone.
+    var dissolving by remember { mutableStateOf(emptySet<DiceSet>()) }
+    val dissolved = remember { mutableSetOf<DiceSet>() }
     val hold = LocalHold.current
     val backdrop = theme.background
 
@@ -300,18 +297,13 @@ internal fun DiceEditorPanel(
         Column(
             Modifier
                 .fillMaxWidth()
-                .onSizeChanged { height = it.height; onHeight(it.height) }
+                .onSizeChanged { onHeight(it.height) }
                 // Touches never reach the dice under the panel.
                 .pointerInput(Unit) { detectTapGestures { } }
-                .drawWithContent {
-                    val p = progress()
-                    val bottom = fromHeight + (size.height - fromHeight) * p
-                    clipRect(bottom = bottom) {
-                        drawRect(backdrop)
-                        this@drawWithContent.drawContent()
-                    }
-                }
-                .graphicsLayer { alpha = ((progress() - 0.2f) / 0.5f).coerceIn(0f, 1f) }
+                // A blind: it comes down from the top of the area (from under the title bar) and goes
+                // back up the same way.
+                .graphicsLayer { translationY = -size.height * (1f - progress()) }
+                .background(backdrop)
                 .padding(start = 24.dp, end = 24.dp, top = 10.dp, bottom = 12.dp),
         ) {
             val total = state.total
@@ -576,6 +568,18 @@ internal fun DiceEditorPanel(
                     ordered.forEach { s ->
                         key(s.id) {
                             val editName = setNames[s.id]?.let { setDisplayName(it) } ?: ""
+                            SandDissolve(
+                                dissolving = s in dissolving,
+                                onGone = {
+                                    dissolved += s
+                                    if (dissolved.containsAll(dissolving)) {
+                                        onDeleteSets(dissolving.toList())
+                                        dissolved.clear()
+                                        dissolving = emptySet()
+                                    }
+                                },
+                            ) {
+                            Column {
                             SetRow(
                                 // The set the dice on the table show now is marked.
                                 s, setNames[s.id], s == state.shownSaved, theme,
@@ -591,6 +595,8 @@ internal fun DiceEditorPanel(
                                 },
                             )
                             Spacer(Modifier.height(8.dp))
+                            }
+                            }
                         }
                     }
                 }
@@ -613,16 +619,24 @@ internal fun DiceEditorPanel(
                 // The primary button is as wide as its label (animated as the label changes, within bounds);
                 // Cancel takes the rest of the row.
                 Box(Modifier.weight(1f)) { OutlineButton(stringResource(R.string.cancel), theme) { if (form != null) keyboardFirst { state.form = null } else onCancel() } }
-                Box(Modifier.widthIn(max = primaryMax).animateContentSize(tween(220, easing = FastOutSlowInEasing))) {
+                val primaryText = stringResource(
+                    when {
+                        form != null -> if (form.isNew) R.string.set_create_action else R.string.save
+                        chosenSet != null && !isSaved -> R.string.set_create
+                        else -> R.string.dice_roll
+                    },
+                )
+                // One animated width for the button: Cancel takes exactly the rest of the row, so its
+                // edge and the button's start edge move together; the end edge stays put.
+                val primaryWidth by animateDpAsState(
+                    primaryButtonWidth(primaryText).coerceIn(MIN_PRIMARY, primaryMax),
+                    tween(PRIMARY_RESIZE_MS, easing = FastOutSlowInEasing),
+                    label = "primaryWidth",
+                )
+                Box(Modifier.width(primaryWidth)) {
                     PrimaryButton(
                         fitText = true,
-                        text = stringResource(
-                            when {
-                                form != null -> if (form.isNew) R.string.set_create_action else R.string.save
-                                chosenSet != null && !isSaved -> R.string.set_create
-                                else -> R.string.dice_select
-                            },
-                        ),
+                        text = primaryText,
                         enabled = if (form != null) chosenSet != null else single != null || chosenSet != null,
                         theme = theme,
                     ) {
@@ -653,7 +667,7 @@ internal fun DiceEditorPanel(
             message = stringResource(R.string.sets_delete_message),
             action = stringResource(R.string.data_delete_action),
             onConfirm = {
-                onDeleteSets(state.checked.toList())
+                dissolving = state.checked.toSet()
                 state.checked.clear()
                 state.selecting = false
                 confirmDelete = false
@@ -743,8 +757,14 @@ private fun DieTile(
     val shape = RoundedCornerShape(14.dp)
     val selected = count > 0
     val line = if (selected) theme.accent.copy(alpha = 0.55f) else theme.textMuted.copy(alpha = 0.25f)
+    // On a narrow screen the tile gets narrower steps and leaves out the die's icon, so its name
+    // always fits in full.
+    BoxWithConstraints(modifier) {
+    val narrow = maxWidth < NARROW_TILE
+    val step = if (narrow) 24.dp else 30.dp
     Row(
-        modifier
+        Modifier
+            .fillMaxWidth()
             .height(64.dp)
             .graphicsLayer { alpha = if (locked) 0.45f else 1f }
             .clip(shape)
@@ -752,7 +772,7 @@ private fun DieTile(
             .border(1.dp, theme.textMuted.copy(alpha = if (selected) 0.45f else 0.25f), shape),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StepButton("−", stringResource(R.string.cd_fewer, die.label), selected && !locked, theme) { onCount(count - 1) }
+        StepButton("−", stringResource(R.string.cd_fewer, die.label), selected && !locked, theme, step) { onCount(count - 1) }
         Box(Modifier.width(1.dp).height(40.dp).background(line))
         Column(
             Modifier
@@ -763,8 +783,10 @@ private fun DieTile(
             verticalArrangement = Arrangement.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                DieGlyph(die, if (selected) theme.text else theme.textMuted.copy(alpha = if (canAdd) 1f else 0.5f), Modifier.size(15.dp))
-                Spacer(Modifier.width(3.dp))
+                if (!narrow) {
+                    DieGlyph(die, if (selected) theme.text else theme.textMuted.copy(alpha = if (canAdd) 1f else 0.5f), Modifier.size(15.dp))
+                    Spacer(Modifier.width(3.dp))
+                }
                 Text(
                     die.label,
                     color = if (selected) theme.text else theme.textMuted,
@@ -791,15 +813,19 @@ private fun DieTile(
             )
         }
         Box(Modifier.width(1.dp).height(40.dp).background(line))
-        StepButton("+", stringResource(R.string.cd_more, die.label), !locked, theme, dim = !canAdd) { onCount(count + 1) }
+        StepButton("+", stringResource(R.string.cd_more, die.label), !locked, theme, step, dim = !canAdd) { onCount(count + 1) }
+    }
     }
 }
 
+/** Below this width a die's tile goes compact (see [DieTile]). */
+private val NARROW_TILE = 104.dp
+
 @Composable
-private fun StepButton(symbol: String, description: String, enabled: Boolean, theme: DiceTheme, dim: Boolean = false, onClick: () -> Unit) {
+private fun StepButton(symbol: String, description: String, enabled: Boolean, theme: DiceTheme, width: Dp, dim: Boolean = false, onClick: () -> Unit) {
     Box(
         Modifier
-            .width(30.dp)
+            .width(width)
             .fillMaxHeight()
             .clickable(enabled = enabled, onClickLabel = description, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
@@ -853,13 +879,16 @@ private fun SetFormBlock(form: SetForm, theme: DiceTheme, defaultName: String) {
         Spacer(Modifier.height(10.dp))
         val colorScroll = rememberScrollState()
         val current = form.colors.getOrElse(form.die) { -1 }
-        Row(
-            Modifier.fillMaxWidth().fadingEdges(colorScroll, arrowColor = theme.text).horizontalScroll(colorScroll),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            ColorDot(theme.dieBody, current < 0, theme, stringResource(R.string.cd_theme_color), mark = true) { form.colors[form.die] = -1 }
-            DiceThemes.diePaletteOrder.forEachIndexed { n, i ->
-                ColorDot(palette[i], current == i, theme, stringResource(R.string.cd_color, n + 1)) { form.colors[form.die] = i }
+        // The theme's own color stays pinned at the start; the other colors scroll on past it.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ColorDot(theme.dieBody, current < 0, theme, stringResource(R.string.cd_theme_color), themeOwn = true) { form.colors[form.die] = -1 }
+            Row(
+                Modifier.weight(1f).fadingEdges(colorScroll, arrowColor = theme.text).horizontalScroll(colorScroll),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                DiceThemes.diePaletteOrder.forEachIndexed { n, i ->
+                    ColorDot(palette[i], current == i, theme, stringResource(R.string.cd_color, n + 1)) { form.colors[form.die] = i }
+                }
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -921,15 +950,17 @@ private fun DieChip(die: DieType, color: Color, selected: Boolean, custom: Boole
                     .background(theme.background)
                     .padding(2.dp)
                     .clip(CircleShape)
-                    .background(dot)
-                    .border(1.dp, theme.textMuted.copy(alpha = 0.3f), CircleShape),
+                    .colorSwatch(dot, theme),
             )
         }
     }
 }
-/** A color to pick for a die; [mark] shows the theme's own die color as a little die face. */
+/**
+ * A color to pick for a die. [themeOwn]: the theme's own die color, which a die goes back to; it
+ * carries the "no color of its own" sign.
+ */
 @Composable
-private fun ColorDot(color: Color, selected: Boolean, theme: DiceTheme, description: String, mark: Boolean = false, onClick: () -> Unit) {
+private fun ColorDot(color: Color, selected: Boolean, theme: DiceTheme, description: String, themeOwn: Boolean = false, onClick: () -> Unit) {
     val ring by animateColorAsState(if (selected) theme.accent else theme.accent.copy(alpha = 0f), tween(180), label = "dotRing")
     Box(
         Modifier
@@ -938,15 +969,31 @@ private fun ColorDot(color: Color, selected: Boolean, theme: DiceTheme, descript
             .border(2.dp, ring, CircleShape)
             .padding(4.dp)
             .clip(CircleShape)
-            .background(color)
-            .border(1.dp, theme.textMuted.copy(alpha = 0.3f), CircleShape)
+            .colorSwatch(color, theme)
             .clickable(role = Role.RadioButton, onClick = onClick)
             .semantics { this.selected = selected; contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        if (mark) Box(Modifier.size(7.dp).clip(CircleShape).background(pipColorOn(color)))
+        if (themeOwn) Icon(Icons.Rounded.FormatColorReset, contentDescription = null, tint = pipColorOn(color), modifier = Modifier.size(16.dp))
     }
 }
+
+/**
+ * A color circle's fill and outline. A color close to the background (black on a dark theme, dark grey
+ * on a mid-tone one, white on a light one) gets a clear outline, so it reads as a color and not as a gap,
+ * and close colors (black and dark grey, white and light grey) stay apart.
+ */
+internal fun Modifier.colorSwatch(color: Color, theme: DiceTheme): Modifier {
+    val l1 = color.luminance() + 0.05f
+    val l2 = theme.background.luminance() + 0.05f
+    val contrast = maxOf(l1, l2) / minOf(l1, l2)
+    val outline = if (contrast < SWATCH_MIN_CONTRAST) theme.text.copy(alpha = 0.6f) else theme.textMuted.copy(alpha = 0.3f)
+    val width = if (contrast < SWATCH_MIN_CONTRAST) 1.5.dp else 1.dp
+    return background(color).border(width, outline, CircleShape)
+}
+
+/** Below this contrast with the background a color circle gets a clear outline. */
+private const val SWATCH_MIN_CONTRAST = 1.8f
 
 /** The pips or numbers on a die of [body] color, as themes make them: dark on a light die, light on a dark one. */
 internal fun pipColorOn(body: Color): Color =
@@ -979,18 +1026,17 @@ private fun ResetButton(enabled: Boolean, theme: DiceTheme, onClick: () -> Unit)
 internal fun PrimaryButton(text: String, enabled: Boolean, theme: DiceTheme, fitText: Boolean = false, onClick: () -> Unit) {
     Box(
         Modifier
-            .then(if (fitText) Modifier.widthIn(min = MIN_PRIMARY) else Modifier.fillMaxWidth())
+            .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(if (enabled) theme.accent else theme.textMuted.copy(alpha = 0.2f))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = if (fitText) 22.dp else 12.dp),
+            .padding(vertical = 12.dp, horizontal = if (fitText) PRIMARY_PADDING else 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text,
             color = if (enabled) theme.surface else theme.textMuted,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
+            style = LocalTextStyle.current.merge(PrimaryLabel),
             textAlign = TextAlign.Center,
             maxLines = if (fitText) 1 else Int.MAX_VALUE,
             overflow = TextOverflow.Ellipsis,
@@ -1157,27 +1203,6 @@ private fun Modifier.marchingBorder(color: Color, corner: Dp): Modifier = compos
 private const val MARCH_MS = 700
 private val HEADER_HEIGHT = 40.dp
 
-/** While selecting sets: a checkbox that ticks all of them, or clears the selection once all are ticked. */
-@Composable
-private fun SelectAllRow(all: Boolean, theme: DiceTheme, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .heightIn(min = 36.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .toggleable(value = all, role = Role.Checkbox, onValueChange = { onClick() })
-            .padding(start = 14.dp, end = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CheckMark(all, theme)
-        Spacer(Modifier.width(10.dp))
-        Crossfade(all, animationSpec = tween(180), label = "selectAll") { on ->
-            Text(
-                stringResource(if (on) R.string.sets_select_none else R.string.sets_select_all),
-                color = theme.text, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1,
-            )
-        }
-    }
-}
 
 /** "Delete" in the sets header while sets are ticked; it asks to confirm. */
 @Composable
@@ -1234,6 +1259,19 @@ internal fun RenameSetDialog(
 
 private const val MAX_NAME = 40
 private val MIN_PRIMARY = 120.dp
+private val PRIMARY_PADDING = 22.dp
+private const val PRIMARY_RESIZE_MS = 220
+private val PrimaryLabel = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium)
+
+/** How wide a [PrimaryButton] with `fitText` wants to be for [text]: its label and padding. */
+@Composable
+private fun primaryButtonWidth(text: String): Dp {
+    val measurer = rememberTextMeasurer()
+    val style = LocalTextStyle.current.merge(PrimaryLabel)
+    val density = LocalDensity.current
+    val label = remember(text, measurer, density, style) { measurer.measure(text, style, maxLines = 1).size.width }
+    return with(density) { label.toDp() } + PRIMARY_PADDING * 2 + 1.dp
+}
 private val MIN_CANCEL = 92.dp
 /** Outline silhouette of a die (like an icon). */
 @Composable
@@ -1311,7 +1349,11 @@ fun SetGlyph(color: Color, modifier: Modifier = Modifier) {
 }
 
 /** The set name kept left-to-right inside right-to-left text ("2×D6 + D20" must not be reordered). */
-val DiceSet.displayLabel: String get() = "⁦$label⁩"
+val DiceSet.displayLabel: String get() = "$LRI$label$PDI"
+
+/** Left-to-right isolate and its end, as escapes so the source shows no invisible characters. */
+private const val LRI = "⁦"
+private const val PDI = "⁩"
 
 private fun polygon(c: Offset, r: Float, n: Int, start: Double): List<Offset> =
     (0 until n).map { i ->

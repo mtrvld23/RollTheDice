@@ -87,7 +87,7 @@
     <string name="hint_tap_any">Tocca un dado qualsiasi per lanciare</string>
     <string name="caption_sets">SET</string>
     <string name="set_create">Crea set</string>
-    <string name="dice_select">Scegli</string>
+    <string name="dice_roll">Lancia</string>
     <string name="dice_count">Dadi: %1$s / %2$s</string>
     <string name="cd_fewer">Meno %1$s</string>
     <string name="cd_more">Più %1$s</string>

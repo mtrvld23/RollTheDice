@@ -2,11 +2,11 @@ package com.rollthedice.data
 
 import com.rollthedice.engine.DieRoll
 import com.rollthedice.engine.RollCodec
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /**
  * Full roll history: one append-only text file per die or set, one throw per line

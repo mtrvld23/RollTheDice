@@ -87,7 +87,7 @@
     <string name="hint_tap_any">Toca cualquier dado para lanzar</string>
     <string name="caption_sets">CONJUNTOS</string>
     <string name="set_create">Crear conjunto</string>
-    <string name="dice_select">Elegir</string>
+    <string name="dice_roll">Lanzar</string>
     <string name="dice_count">Dados: %1$s / %2$s</string>
     <string name="cd_fewer">Menos %1$s</string>
     <string name="cd_more">Más %1$s</string>

@@ -79,7 +79,7 @@
     <string name="hint_tap_any">아무 주사위나 탭해서 굴리세요</string>
     <string name="caption_sets">세트</string>
     <string name="set_create">세트 만들기</string>
-    <string name="dice_select">선택</string>
+    <string name="dice_roll">굴리기</string>
     <string name="dice_count">주사위: %1$s / %2$s</string>
     <string name="cd_fewer">%1$s 줄이기</string>
     <string name="cd_more">%1$s 늘리기</string>

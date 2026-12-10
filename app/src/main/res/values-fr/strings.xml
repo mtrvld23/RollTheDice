@@ -87,7 +87,7 @@
     <string name="hint_tap_any">Touchez un dé pour lancer</string>
     <string name="caption_sets">ENSEMBLES</string>
     <string name="set_create">Créer un ensemble</string>
-    <string name="dice_select">Choisir</string>
+    <string name="dice_roll">Lancer</string>
     <string name="dice_count">Dés : %1$s / %2$s</string>
     <string name="cd_fewer">Moins de %1$s</string>
     <string name="cd_more">Plus de %1$s</string>

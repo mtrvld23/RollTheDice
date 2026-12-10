@@ -5,9 +5,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import com.rollthedice.R
 import com.rollthedice.data.CustomTheme
 import com.rollthedice.data.Settings
-import com.rollthedice.R
 import com.rollthedice.render.DiceSceneColors
 import com.rollthedice.render.pipColorFor
 
@@ -17,7 +17,7 @@ enum class ThemeGroup { DARK, MID, LIGHT }
 /** Color theme: UI + die (body = the theme's tonal container, pips = its "on" color). */
 data class DiceTheme(
     val id: String,
-    @StringRes val nameRes: Int,
+    @param:StringRes val nameRes: Int,
     val background: Color,
     val surface: Color,
     val text: Color,
@@ -57,7 +57,7 @@ private class Colors(bg: Long, accent: Long, die: Long) {
 }
 
 /** A built-in theme: its id, name and colors. */
-private class BuiltIn(val id: String, @StringRes val nameRes: Int, val colors: Colors)
+private class BuiltIn(val id: String, @param:StringRes val nameRes: Int, val colors: Colors)
 
 /**
  * The colors a group offers (built-in themes combine them, the theme editor offers them all). Each
@@ -101,8 +101,8 @@ object DiceThemes {
      */
     private val diePalettes: Map<ThemeGroup, List<Long>> = mapOf(
         ThemeGroup.DARK to listOf(
-            0xFFCD6063, 0xFFD58F55, 0xFFD9BA58, 0xFF519F67, 0xFF369A83, 0xFF3CA5B5,
-            0xFF5781C8, 0xFF8C73CD, 0xFFB161C5, 0xFFCE6187, 0xFF9D7C64, 0xFFCDCED2,
+            0xFFD78082, 0xFFDDA577, 0xFFE1C879, 0xFF74B285, 0xFF5EAE9C, 0xFF63B7C4,
+            0xFF799AD3, 0xFFA38FD7, 0xFFC181D1, 0xFFD8819F, 0xFFB19683, 0xFFCDCED2,
             0xFFFFFFFF, 0xFF55585E, 0xFF1B1B1D,
         ),
         ThemeGroup.MID to listOf(
@@ -122,7 +122,7 @@ object DiceThemes {
         ThemeGroup.DARK to Pool(
             backgrounds = listOf(0xFF131315, 0xFF0F1A33, 0xFF1F1330, 0xFF0E2427, 0xFF0F2518, 0xFF2A1214, 0xFF2A1B0F, 0xFF1A1A26),
             accents = listOf(0xFFFFFFFF, 0xFFE6CD70, 0xFFE5A66C, 0xFFE98C84, 0xFFED9CC7, 0xFFC4AAF0, 0xFF90B4EB, 0xFF63C4CA, 0xFF77C795),
-            dice = listOf(0xFFFFFFFF, 0xFFCDCED2, 0xFF55585E, 0xFF1B1B1D, 0xFFD5B757, 0xFFCE8854, 0xFFC15952, 0xFFCC6E9B, 0xFF9070C6, 0xFF5679BF, 0xFF409FA3, 0xFF4B9469),
+            dice = listOf(0xFFFFFFFF, 0xFFCDCED2, 0xFF55585E, 0xFF1B1B1D, 0xFFDDC579, 0xFFD8A076, 0xFFCD7A75, 0xFFD68BAF, 0xFFA68DD1, 0xFF7894CC, 0xFF66B2B5, 0xFF6FA987),
         ),
         // Medium backgrounds with white text: deep enough for white text to stand out clearly (at least
         // 7.5:1); pale accents and light dice keep them readable.
@@ -147,9 +147,9 @@ object DiceThemes {
         ThemeGroup.DARK to listOf(
             BuiltIn("black", R.string.theme_black, Colors(0xFF131315, 0xFFFFFFFF, 0xFFCDCED2)),
             // The three combinations of the mid-tone group, in the dark group's shades.
-            BuiltIn("dark_midnight", R.string.theme_denim, Colors(0xFF0F1A33, 0xFFE5A66C, 0xFFCE8854)),
-            BuiltIn("dark_sunset", R.string.theme_heather, Colors(0xFF1F1330, 0xFF63C4CA, 0xFFCC6E9B)),
-            BuiltIn("dark_aurora", R.string.theme_lagoon, Colors(0xFF0E2427, 0xFFE6CD70, 0xFF409FA3)),
+            BuiltIn("dark_midnight", R.string.theme_denim, Colors(0xFF0F1A33, 0xFFE5A66C, 0xFFD8A076)),
+            BuiltIn("dark_sunset", R.string.theme_heather, Colors(0xFF1F1330, 0xFF63C4CA, 0xFFD68BAF)),
+            BuiltIn("dark_aurora", R.string.theme_lagoon, Colors(0xFF0E2427, 0xFFE6CD70, 0xFF66B2B5)),
         ),
         ThemeGroup.MID to listOf(
             BuiltIn("grey", R.string.theme_grey, Colors(0xFF4E5156, 0xFFFFFFFF, 0xFFCBCDD2)),

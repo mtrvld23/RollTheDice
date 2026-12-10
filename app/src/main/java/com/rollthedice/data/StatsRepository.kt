@@ -18,11 +18,11 @@ import com.rollthedice.game.Rank
 import com.rollthedice.game.Ranks
 import com.rollthedice.game.SetEventDetector
 import com.rollthedice.game.Unlock
+import java.net.URLDecoder
+import java.net.URLEncoder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import java.net.URLDecoder
-import java.net.URLEncoder
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "dice_stats")
 

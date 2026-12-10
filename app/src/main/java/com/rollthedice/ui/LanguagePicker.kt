@@ -1,27 +1,19 @@
 package com.rollthedice.ui
 
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.foundation.background
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.animateColorAsState
-import androidx.appcompat.app.AppCompatDelegate
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.view.View
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
-import java.util.Locale
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,24 +22,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
+import java.util.Locale
+import kotlinx.coroutines.launch
 
 /**
  * The app language as Compose state: the single source of truth for the UI.
@@ -138,11 +134,11 @@ private class LocalizedContext(base: Context, config: Configuration) : ContextWr
 fun LanguagePickerDialog(theme: DiceTheme, caption: String, selected: AppLanguage, onSelect: (AppLanguage) -> Unit, onDismiss: () -> Unit) {
     var chosen by remember { mutableStateOf(selected.tag) }
     var picked by remember { mutableStateOf(false) }
-    val reveal = LocalThemeReveal.current
-    // The language chosen is applied once the dialog has folded away.
+    // The language chosen is applied once the dialog has folded away; each text then fades into its
+    // new wording on its own (see Text).
     var pending by remember { mutableStateOf<AppLanguage?>(null) }
     DialogCard(theme, onDismiss = {
-        pending?.let { lang -> if (reveal != null) reveal.crossfadeSoon { onSelect(lang) } else onSelect(lang) }
+        pending?.let(onSelect)
         onDismiss()
     }) {
         val close = LocalDialogClose.current

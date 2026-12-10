@@ -80,7 +80,7 @@
     <string name="hint_tap_any">点击任意骰子投掷</string>
     <string name="caption_sets">组合</string>
     <string name="set_create">创建组合</string>
-    <string name="dice_select">选择</string>
+    <string name="dice_roll">掷骰</string>
     <string name="dice_count">骰子：%1$s / %2$s</string>
     <string name="cd_fewer">减少 %1$s</string>
     <string name="cd_more">增加 %1$s</string>

@@ -99,7 +99,7 @@
     <string name="hint_tap_any">اضغط على أي نرد للرمي</string>
     <string name="caption_sets">المجموعات</string>
     <string name="set_create">إنشاء مجموعة</string>
-    <string name="dice_select">اختيار</string>
+    <string name="dice_roll">ارمِ</string>
     <string name="dice_count">النرد: %1$s / %2$s</string>
     <string name="cd_fewer">تقليل %1$s</string>
     <string name="cd_more">زيادة %1$s</string>

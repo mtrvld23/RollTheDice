@@ -83,7 +83,7 @@
     <string name="hint_tap_any">Tippe auf einen Würfel, um zu würfeln</string>
     <string name="caption_sets">SETS</string>
     <string name="set_create">Set erstellen</string>
-    <string name="dice_select">Auswählen</string>
+    <string name="dice_roll">Würfeln</string>
     <string name="dice_count">Würfel: %1$s / %2$s</string>
     <string name="cd_fewer">Weniger %1$s</string>
     <string name="cd_more">Mehr %1$s</string>

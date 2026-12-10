@@ -4,22 +4,18 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.rollthedice.audio.Haptics
-import com.rollthedice.data.DiceStats
-import com.rollthedice.data.Settings
-import com.rollthedice.data.HistoryStore
 import com.rollthedice.data.CustomTheme
-import com.rollthedice.data.ThemeOverride
+import com.rollthedice.data.DiceStats
+import com.rollthedice.data.HistoryStore
+import com.rollthedice.data.Settings
 import com.rollthedice.data.StatsRepository
+import com.rollthedice.data.ThemeOverride
 import com.rollthedice.engine.DiceSet
 import com.rollthedice.engine.DieRoll
 import com.rollthedice.engine.DieType
-import java.io.File
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
 import com.rollthedice.game.Rank
 import com.rollthedice.game.Unlock
+import java.io.File
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -27,7 +23,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** A short notice at the top. The UI supplies the text in the app language. */

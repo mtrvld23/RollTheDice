@@ -1,118 +1,116 @@
 package com.rollthedice.ui
 
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.foundation.background
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
-import androidx.compose.animation.Crossfade
+import android.os.Build
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.material.icons.rounded.ExpandMore
-import kotlin.math.PI
-import kotlin.math.sin
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.offset
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.MobileOff
-import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.MobileOff
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.window.DialogWindowProvider
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.runtime.SideEffect
-import android.os.Build
-import android.view.WindowManager
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.widthIn
+import com.rollthedice.R
 import com.rollthedice.data.DiceStats
 import com.rollthedice.game.Achievement
 import com.rollthedice.game.Achievements
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import com.rollthedice.R
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
-internal fun DialogCard(theme: DiceTheme, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+internal fun DialogCard(theme: DiceTheme, onDismiss: () -> Unit, surface: Color? = null, content: @Composable () -> Unit) {
+    // The card may take on another look ([surface], e.g. a theme being edited); it changes over smoothly.
+    val card by animateColorAsState(surface ?: theme.surface, tween(CARD_COLOR_MS), label = "dialogCard")
     // The dialog window fills the screen and the card is laid out inside it, so a card that grows or
     // shrinks (an unfolding list) animates within one frame instead of resizing the window behind it.
     // The window spans the whole display (edge to edge), so the card keeps clear of the system bars
@@ -188,7 +186,7 @@ internal fun DialogCard(theme: DiceTheme, onDismiss: () -> Unit, content: @Compo
                             scaleY = s
                         }
                         .clip(RoundedCornerShape(24.dp))
-                        .background(theme.surface)
+                        .background(card)
                         .pointerInput(Unit) { detectTapGestures { } }
                         .padding(24.dp),
                 ) { CompositionLocalProvider(LocalDialogClose provides close) { content() } }
@@ -201,24 +199,10 @@ internal fun DialogCard(theme: DiceTheme, onDismiss: () -> Unit, content: @Compo
 internal val LocalDialogClose = staticCompositionLocalOf<() -> Unit> { {} }
 
 private const val DIALOG_UNFOLD_MS = 260
+private const val CARD_COLOR_MS = 220
 internal const val DIALOG_FOLD_MS = DIALOG_UNFOLD_MS
 private const val DIALOG_START_SCALE = 0.8f
 private const val DIALOG_FOCUS_WAIT_MS = 1500L
-
-/** Modal list of achievements with progress to the next tier. */
-@Composable
-fun AchievementsDialog(stats: DiceStats, theme: DiceTheme, onDismiss: () -> Unit) {
-    DialogCard(theme, onDismiss) {
-        Text(stringResource(R.string.achievements), color = theme.text, fontSize = 22.sp, fontWeight = FontWeight.Light)
-        Text(
-            stringResource(R.string.achievements_unlocked, Achievements.unlockedTiers(stats.events).toString(), Achievements.totalTiers.toString()),
-            color = theme.textMuted,
-            fontSize = 13.sp,
-        )
-        Spacer(Modifier.height(16.dp))
-        AchievementsList(stats, theme, Modifier.heightIn(max = 460.dp))
-    }
-}
 
 /** The achievements with progress to their next tier; those of sets in a section of their own. */
 @Composable
@@ -317,11 +301,14 @@ fun SettingsDialog(
     val picker = remember { ThemePickerState(theme.group) }
     val mainScroll = rememberScrollState()
     val reveal = LocalThemeReveal.current
+    // The look of a theme being edited, which the dialog takes on while its page is open.
+    var editorLook by remember { mutableStateOf<DiceTheme?>(null) }
+    LaunchedEffect(page) { if (page == SettingsPage.Main) editorLook = null }
 
     fun back() {
         page = SettingsPage.Main
     }
-    DialogCard(theme, onDismiss) {
+    DialogCard(theme, onDismiss, surface = editorLook?.surface) {
       // Inside the dialog, so the system Back goes to the previous page like the arrow (outside, the
       // dialog window takes it first and closes).
       BackHandler(enabled = page != SettingsPage.Main) { back() }
@@ -345,6 +332,7 @@ fun SettingsDialog(
                 defaultName = editing?.defaultName() ?: newName,
                 onBack = ::back,
                 onDelete = editing?.takeIf { !it.isDefault }?.let { t -> { deleting = t } },
+                onLook = { editorLook = it },
             ) { bg, accent, die, name, from ->
                 reveal.revealTheme(from) {
                     onSaveTheme(editing?.id, p.group, bg, accent, die, name)

@@ -83,7 +83,7 @@
     <string name="hint_tap_any">फेंकने के लिए किसी भी पासे पर टैप करें</string>
     <string name="caption_sets">सेट</string>
     <string name="set_create">सेट बनाएँ</string>
-    <string name="dice_select">चुनें</string>
+    <string name="dice_roll">फेंकें</string>
     <string name="dice_count">पासे: %1$s / %2$s</string>
     <string name="cd_fewer">कम %1$s</string>
     <string name="cd_more">ज़्यादा %1$s</string>

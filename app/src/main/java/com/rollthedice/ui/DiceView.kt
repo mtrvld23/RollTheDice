@@ -1,5 +1,6 @@
 package com.rollthedice.ui
 
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -13,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.viewinterop.AndroidView
@@ -80,7 +80,11 @@ fun DiceView(
 
     Box(modifier) {
         AndroidView(
-            modifier = Modifier.matchParentSize(),
+            // Clipped to its own bounds. Up to Android 10 a SurfaceView clears its place in the window
+            // with drawColor(CLEAR), which clears the whole clip of the canvas it is drawn into: without
+            // this clip that was the whole screen, so whatever had been drawn before the scene (the title
+            // bar) vanished, while its buttons still took taps. Android 11+ punches only its own bounds.
+            modifier = Modifier.matchParentSize().clipToBounds(),
             factory = { ctx ->
                 DiceSurfaceView(ctx, dice, initialFaces).also { v ->
                     v.setTopInset(topInset)

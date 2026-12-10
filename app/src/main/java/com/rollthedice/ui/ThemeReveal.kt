@@ -1,20 +1,16 @@
 package com.rollthedice.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
 import android.view.SurfaceView
+import android.view.Window
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -23,34 +19,35 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.clipPath
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
-import android.view.Window
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
 import kotlin.coroutines.resume
 import kotlin.math.max
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The "drop" of a theme change: the new look spreads as a growing circle from the element that was
@@ -110,35 +107,6 @@ internal class ThemeReveal(private val scope: CoroutineScope) {
         }
     }
 
-    /** True while the old look fades out evenly (see [crossfade]) instead of a circle growing in it. */
-    var fading by mutableStateOf(false)
-        private set
-
-    /**
-     * Changes the screen by [apply] (a new language) with the old look fading out evenly over the new
-     * one in every window; returns once it has faded. While a theme change spreads, applies at once.
-     */
-    /** [crossfade] in the screen's own scope (it outlives the dialog that asked for it). */
-    fun crossfadeSoon(apply: () -> Unit) { scope.launch { crossfade(apply) } }
-
-    suspend fun crossfade(apply: () -> Unit) {
-        if (job?.isActive == true) { apply(); return }
-        // Only the main window: a dialog closing meanwhile mustn't be covered by a still picture of itself.
-        val shots = hosts.filter { it.withScene }.map { h -> h to scope.async { runCatching { capture(h) }.getOrNull() } }.map { (h, s) -> h to s.await() }
-        fading = true
-        progress.snapTo(0f)
-        shots.forEach { (h, s) -> h.shot = s }
-        apply()
-        try {
-            delay(SETTLE_MS)
-            withFrameNanos { }
-            progress.animateTo(1f, tween(CROSSFADE_MS, easing = androidx.compose.animation.core.FastOutSlowInEasing))
-        } finally {
-            shots.forEach { (h, _) -> h.shot = null }
-            fading = false
-        }
-    }
-
     /** The current theme was chosen again: a change still waiting is dropped. */
     fun dropPending() { pending = null }
 
@@ -190,7 +158,6 @@ internal class ThemeReveal(private val scope: CoroutineScope) {
 }
 
 private const val REVEAL_MS = 700
-private const val CROSSFADE_MS = 360
 private const val SETTLE_MS = 90L
 /** Starts gently and slows down long at the end, so the circle seems to flow out rather than jump. */
 private val REVEAL_EASING = CubicBezierEasing(0.35f, 0f, 0.15f, 1f)
@@ -236,16 +203,6 @@ internal fun Modifier.themeRevealHost(withScene: Boolean = false): Modifier {
             val feather = FEATHER.toPx()
             // The rim grows past the far corner too, so the old look is gone completely at the end.
             val r = (far + feather) * reveal.progress.value
-            if (reveal.fading) {
-                // An even fade: the old texts give way to the new ones in place.
-                drawIntoCanvas { canvas ->
-                    canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { alpha = 1f - reveal.progress.value })
-                    shot.scene?.let { drawImage(it, shot.sceneAt) }
-                    drawImage(shot.content, shot.contentAt)
-                    canvas.restore()
-                }
-                return@drawWithContent
-            }
             // The old look in a layer of its own, with the circle cut out of it; its rim fades softly.
             drawIntoCanvas { canvas ->
                 canvas.saveLayer(Rect(Offset.Zero, size), Paint())

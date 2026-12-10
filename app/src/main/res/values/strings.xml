@@ -86,7 +86,7 @@
     <string name="hint_tap_any">Tap any die to roll</string>
     <string name="caption_sets">SETS</string>
     <string name="set_create">Create set</string>
-    <string name="dice_select">Select</string>
+    <string name="dice_roll">Roll</string>
     <string name="dice_count">Dice: %1$s / %2$s</string>
     <string name="cd_fewer">Fewer %1$s</string>
     <string name="cd_more">More %1$s</string>

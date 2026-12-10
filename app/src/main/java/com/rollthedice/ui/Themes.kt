@@ -1,18 +1,10 @@
 package com.rollthedice.ui
 
-import androidx.compose.ui.text.style.TextOverflow
-import kotlin.random.Random
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.LaunchedEffect
-import kotlinx.coroutines.delay
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -28,39 +20,36 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,37 +60,33 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.rollthedice.R
 import kotlin.math.roundToInt
+import kotlin.random.Random
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /** Saves a theme from the editor: [id] is null for a new one. */
 typealias ThemeSaver = (id: String?, group: ThemeGroup, background: Color, accent: Color, die: Color, name: String?) -> Unit
@@ -430,22 +415,6 @@ internal fun PageHeader(title: String, theme: DiceTheme, onBack: () -> Unit) {
     }
 }
 
-@Composable
-private fun ActionRow(icon: ImageVector, text: String, theme: DiceTheme, enabled: Boolean, onClick: () -> Unit) {
-    val color = if (enabled) theme.text else theme.textMuted.copy(alpha = 0.5f)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 13.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(14.dp))
-        Text(text, color = color, fontSize = 15.sp)
-    }
-}
 
 /** The theme's name in a text field; empty means the default name, shown as the placeholder. */
 @Composable
@@ -473,6 +442,8 @@ internal fun ThemeEditorPage(
     onBack: () -> Unit,
     /** Deletes the theme being changed; null when it can't be (a new or a default theme). */
     onDelete: (() -> Unit)?,
+    /** The look of the theme as it is being made: the dialog takes it on around this page. */
+    onLook: (DiceTheme) -> Unit,
     onSave: (bg: Color, accent: Color, die: Color, name: String?, from: Offset) -> Unit,
 ) {
     fun withCurrent(list: List<Color>, c: Color?) = if (c == null || c in list) list else listOf(c) + list
@@ -492,12 +463,15 @@ internal fun ThemeEditorPage(
     val untouched = editing != null && !editing.isCustom &&
         backgrounds[bg] == editing.background && accents[accent] == editing.accent && dice[die] == editing.dieBody
     val preview = if (untouched) editing!! else DiceThemes.derive("preview", group, backgrounds[bg], accents[accent], dice[die])
+    // The page (and the dialog around it) is shown in the theme being made.
+    val look = preview
+    LaunchedEffect(look) { onLook(look) }
     fun save() = onSave(backgrounds[bg], accents[accent], dice[die], name.text.trim().takeIf { it.isNotEmpty() && it != defaultName }, check.value)
     val scroll = rememberScrollState()
     Column(Modifier.fadingEdges(scroll, vertical = true).verticalScroll(scroll)) {
         val keyboardFirst = rememberKeyboardFirst()
-        PageHeader(stringResource(R.string.theme_edit_title), theme) { keyboardFirst(onBack) }
-        NameField(name, { name = it }, defaultName, theme, Modifier) { keyboardFirst { save() } }
+        PageHeader(stringResource(R.string.theme_edit_title), look) { keyboardFirst(onBack) }
+        NameField(name, { name = it }, defaultName, look, Modifier) { keyboardFirst { save() } }
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(
@@ -507,12 +481,12 @@ internal fun ThemeEditorPage(
                     ThemeGroup.LIGHT -> R.string.theme_kind_light
                 },
             ),
-            color = theme.textMuted, fontSize = 12.sp,
+            color = look.textMuted, fontSize = 12.sp,
         )
         Spacer(Modifier.height(16.dp))
-        ColorRow(stringResource(R.string.theme_caption_background), backgrounds, bg, theme) { bg = it }
-        ColorRow(stringResource(R.string.theme_caption_accent), accents, accent, theme) { accent = it }
-        ColorRow(stringResource(R.string.theme_caption_die), dice, die, theme) { die = it }
+        ColorRow(stringResource(R.string.theme_caption_background), backgrounds, bg, look) { bg = it }
+        ColorRow(stringResource(R.string.theme_caption_accent), accents, accent, look) { accent = it }
+        ColorRow(stringResource(R.string.theme_caption_die), dice, die, look) { die = it }
         Spacer(Modifier.height(8.dp))
         ThemePreview(preview, Modifier.fillMaxWidth())
         Spacer(Modifier.height(16.dp))
@@ -520,10 +494,10 @@ internal fun ThemeEditorPage(
         // and saving it.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (onDelete != null) {
-                Box(Modifier.weight(1f)) { OutlineButton(stringResource(R.string.theme_delete), theme, onDelete) }
+                Box(Modifier.weight(1f)) { OutlineButton(stringResource(R.string.theme_delete), look, onDelete) }
             }
             Box(Modifier.weight(1f).trackCenter(check)) {
-                PrimaryButton(stringResource(R.string.theme_apply), enabled = true, theme = theme) { keyboardFirst { save() } }
+                PrimaryButton(stringResource(R.string.theme_apply), enabled = true, theme = look) { keyboardFirst { save() } }
             }
         }
 
@@ -549,8 +523,7 @@ private fun ColorRow(caption: String, colors: List<Color>, selected: Int, theme:
                     .border(2.dp, ring, CircleShape)
                     .padding(4.dp)
                     .clip(CircleShape)
-                    .background(c)
-                    .border(1.dp, theme.textMuted.copy(alpha = 0.3f), CircleShape)
+                    .colorSwatch(c, theme)
                     .clickable(role = Role.RadioButton) { onSelect(i) }
                     .semantics { this.selected = isSelected },
             )

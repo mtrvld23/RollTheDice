@@ -79,7 +79,7 @@
     <string name="hint_tap_any">どれかのサイコロをタップして振る</string>
     <string name="caption_sets">セット</string>
     <string name="set_create">セットを作成</string>
-    <string name="dice_select">選択</string>
+    <string name="dice_roll">振る</string>
     <string name="dice_count">サイコロ: %1$s / %2$s</string>
     <string name="cd_fewer">%1$s を減らす</string>
     <string name="cd_more">%1$s を増やす</string>

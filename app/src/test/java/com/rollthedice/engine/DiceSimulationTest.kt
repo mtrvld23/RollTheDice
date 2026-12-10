@@ -1,10 +1,10 @@
 package com.rollthedice.engine
 
+import kotlin.math.abs
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.abs
-import kotlin.random.Random
 
 class DiceSimulationTest {
 
